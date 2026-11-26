@@ -364,6 +364,7 @@ document.addEventListener('DOMContentLoaded',updateAuthUI);
     <span style="flex:1"></span>
     <button type="button" class="rt-un" id="btnUndo" title="Desfazer (Ctrl+Z)" onclick="sumUndo()">↶</button>
     <button type="button" class="rt-un" id="btnRedo" title="Refazer (Ctrl+Y)" onclick="sumRedo()">↷</button>
+    <button type="button" class="rt-un" title="Repetir a última formatação (F4 ou Ctrl+Y)" onclick="sumRepeat()">🔁</button>
    </div>
    <div class="rt-panel on" id="rtp-txt">
     <button type="button" title="Negrito (Ctrl+B)" onclick="fmt('bold')"><b>B</b></button>
@@ -432,12 +433,13 @@ document.addEventListener('DOMContentLoaded',updateAuthUI);
    <div class="rt-panel" id="rtp-fer">
     <button type="button" onclick="sumToc()">☰ Sumário</button>
     <button type="button" onclick="toggleFind()">🔍 Buscar e substituir</button>
-    <button type="button" onclick="toggleFocus()">🎯 Modo foco</button>
+    <button type="button" onclick="toggleFocus()" title="Atalho: Ctrl+Shift+F ou F8">🎯 Modo foco</button>
+    <button type="button" onclick="sumShortcuts()">⌨️ Atalhos</button>
     <button type="button" onclick="sumHist()">🕘 Versões</button>
     <button type="button" onclick="sumPrint()">🖨️ Imprimir / PDF</button>
     <button type="button" onclick="fpStart()" title="Selecione um trecho formatado, clique aqui e depois selecione outro trecho">🖌️ Pincel de formatação</button>
     <select class="rt-sel" onchange="sumTemplate(this.value);this.value=''"><option value="">📋 Modelos ▾</option><option value="conceito">Conceito, exemplos e pegadinhas</option><option value="cornell">Método Cornell</option><option value="qa">Perguntas e respostas</option><option value="check">Checklist de revisão</option></select>
-    <div class="rt-hint">Atalhos: Ctrl+S salva • Ctrl+Z/Y desfaz/refaz • Ctrl+K link • Ctrl+F buscar • Ctrl+Shift+V cola sem formatação • digite <b>/</b> para inserir blocos. O resumo também salva sozinho.</div>
+    <div class="rt-hint">Clique em <b>⌨️ Atalhos</b> para ver todos (ou aperte Ctrl+/). Principais: Ctrl+S salva • Ctrl+Z desfaz • Ctrl+Y refaz • Ctrl+Shift+F ou F8 modo foco • digite <b>/</b> para inserir blocos. O resumo também salva sozinho.</div>
    </div>
    <input type="file" id="sumImg" accept="image/*" style="display:none" onchange="sumPickImage(this)">
   </div>
@@ -677,7 +679,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.08-d'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.08-f'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -1273,7 +1275,7 @@ function hlSet(c,kind){
 function hlApply(){
  const sel=getSelection();
  if(!hlActive||sumMode==='read'||!sel.rangeCount||sel.isCollapsed||!sumEd().contains(sel.anchorNode))return;
- document.execCommand('styleWithCSS',false,true);document.execCommand(hlKind==='fg'?'foreColor':'hiliteColor',false,hlActive);
+ document.execCommand('styleWithCSS',false,true);document.execCommand(hlKind==='fg'?'foreColor':'hiliteColor',false,hlActive);lastAct={c:hlKind==='fg'?'foreColor':'hiliteColor',v:hlActive};
  sumDirty=true;sel.collapseToEnd();keepRange();
 }
 function hlPick(c,kind){
@@ -1992,6 +1994,7 @@ function foldToggle(h){const lvl=h.tagName==='H2'?2:3,f=h.dataset.fold==='1';h.d
  });
  ed.addEventListener('keydown',e=>{
   const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+  if(!['Enter','Shift','Control','Alt','Meta','CapsLock'].includes(e.key))coLast=null;
   if(slashOpen){
    if(e.key==='ArrowDown'){e.preventDefault();slashIdx=(slashIdx+1)%slashList.length;slashDraw();return}
    if(e.key==='ArrowUp'){e.preventDefault();slashIdx=(slashIdx-1+slashList.length)%slashList.length;slashDraw();return}
@@ -2003,6 +2006,7 @@ function foldToggle(h){const lvl=h.tagName==='H2'?2:3,f=h.dataset.fold==='1';h.d
   if(mod&&k==='k'){e.preventDefault();sumLink();return}
   if(mod&&e.shiftKey&&(e.key==='7'||e.key==='&')){e.preventDefault();fmt('insertOrderedList');return}
   if(mod&&e.shiftKey&&(e.key==='8'||e.key==='*')){e.preventDefault();fmt('insertUnorderedList');return}
+  if(e.key==='Enter'&&!mod&&!e.shiftKey){const co=currentCallout();if(co&&co.getAttribute('data-co')!=='cap'){e.preventDefault();coEnter(co);return}}
   if(e.key==='Enter')setTimeout(()=>{const n=getSelection().anchorNode,li=n&&(n.nodeType===1?n:n.parentElement).closest('li');if(li&&li.parentElement.hasAttribute('data-ck'))li.setAttribute('data-d','0')},0);
  });
  document.addEventListener('keydown',e=>{
@@ -2030,6 +2034,68 @@ function foldToggle(h){const lvl=h.tagName==='H2'?2:3,f=h.dataset.fold==='1';h.d
  const hd=document.getElementById('imgHandle');if(hd)hd.addEventListener('pointerup',()=>uhSnap());
  modal.addEventListener('mousedown',e=>{if(!e.target.closest('#slashMenu'))slashClose()});
 })();
+
+/* ===== DESTAQUES (Enter) e ATALHOS GLOBAIS do editor ===== */
+let coLast=null;
+function currentCallout(){
+ const sel=getSelection();if(!sel.rangeCount)return null;
+ const n=sel.anchorNode,el=n&&(n.nodeType===1?n:n.parentElement),co=el&&el.closest?el.closest('div[data-co]'):null;
+ return(co&&sumEd().contains(co))?co:null;
+}
+function coEnter(co){
+ const empty=!co.textContent.replace(/[\u200b\s]/g,''),sel=getSelection();
+ let atEnd=true;
+ try{const r=document.createRange();r.selectNodeContents(co);r.setStart(sel.anchorNode,sel.anchorOffset);atEnd=!r.toString().replace(/[\u200b\s]/g,'')}catch(x){}
+ if(empty||(coLast===co&&atEnd)){coExit(co);return}
+ document.execCommand('insertLineBreak');coLast=co;sumDirty=true;
+}
+function coExit(co){
+ while(co.lastChild&&(co.lastChild.nodeName==='BR'||(co.lastChild.nodeType===3&&!co.lastChild.nodeValue.trim())))co.removeChild(co.lastChild);
+ if(!co.firstChild)co.appendChild(document.createElement('br'));
+ let nx=co.nextElementSibling;
+ if(!(nx&&!nx.hasAttribute('data-co')&&!nx.textContent.trim()&&/^(P|DIV)$/.test(nx.tagName))){nx=document.createElement('p');nx.innerHTML='<br>';co.insertAdjacentElement('afterend',nx)}
+ const r=document.createRange();r.setStart(nx,0);r.collapse(true);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+ keepRange();coLast=null;sumDirty=true;uhSnap();autosaveSched();
+}
+function sumShortcuts(){
+ const L=[['Ctrl + S','Salvar'],['Ctrl + Z','Desfazer'],['Ctrl + Y','Refazer; se não houver o que refazer, repete a última formatação (como no Word)'],['F4','Repetir a última formatação em outro trecho'],['Ctrl + Shift + Z','Refazer'],['Ctrl + K','Inserir link'],['Ctrl + F','Buscar e substituir'],['Ctrl + Shift + F  ou  F8','Modo foco (Esc sai)'],['Ctrl + Shift + V','Colar sem formatação'],['Ctrl + B / I / U','Negrito / Itálico / Sublinhado'],['Ctrl + Shift + X','Tachado'],['Ctrl + Shift + 1 / 2 / 0','Título / Subtítulo / Texto normal'],['Ctrl + Shift + 7 / 8','Lista numerada / com marcadores'],['Ctrl + Shift + L / E / R / J','Alinhar: esquerda / centro / direita / justificado'],['/','Menu para inserir blocos'],['Enter duas vezes','Sai de dentro de um destaque'],['Ctrl + /','Mostrar esta lista']];
+ showPop('⌨️ Atalhos',L.map(x=>`<div class="toc-i" style="cursor:default"><b>${x[0]}</b><br><span class="muted">${x[1]}</span></div>`).join('')+'<p class="muted" style="font-size:11px;margin:6px 4px">Alguns atalhos do navegador (como Ctrl+N, Ctrl+T e Ctrl+W) não podem ser usados por sites.</p>');
+}
+function sumKey(e){
+ const modal=document.getElementById('sumModal');if(!modal||!modal.classList.contains('open'))return;
+ const mod=e.ctrlKey||e.metaKey,sh=e.shiftKey,k=(e.key||'').toLowerCase(),c=e.code||'',read=sumMode==='read';
+ const fld=!!(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target.id!=='sumEditor');
+ const stop=()=>{e.preventDefault();e.stopPropagation()},K=x=>k===x||c==='Key'+x.toUpperCase();
+ if(k==='f8'||(mod&&sh&&K('f'))){stop();toggleFocus();return}
+ if(mod&&(k==='/'||c==='Slash')){stop();sumShortcuts();return}
+ if(mod&&!sh&&K('s')){stop();if(!read)saveSummary();return}
+ if(mod&&!sh&&K('f')&&!read){stop();toggleFind();return}
+ if(read||fld)return;
+ if(slashOpen&&['ArrowDown','ArrowUp','Enter','Tab'].includes(e.key))return;
+ if(mod&&!sh&&K('z')){stop();sumUndo();return}
+ if(mod&&!sh&&K('y')){stop();uhSnap();if(ui<uh.length-1)sumRedo();else sumRepeat();return}
+ if(mod&&sh&&K('z')){stop();sumRedo();return}
+ if(k==='f4'){stop();sumRepeat();return}
+ if(mod&&!sh&&K('k')){stop();sumLink();return}
+ if(mod&&sh){
+  const acts={Digit7:()=>fmt('insertOrderedList'),Digit8:()=>fmt('insertUnorderedList'),Digit1:()=>fmtBlock('H2'),Digit2:()=>fmtBlock('H3'),Digit0:()=>fmtBlock('P'),KeyL:()=>fmt('justifyLeft'),KeyE:()=>fmt('justifyCenter'),KeyR:()=>fmt('justifyRight'),KeyJ:()=>fmt('justifyFull'),KeyX:()=>fmt('strikeThrough')};
+  const a=acts[c]||({'&':acts.Digit7,'*':acts.Digit8,'!':acts.Digit1,'@':acts.Digit2,')':acts.Digit0})[e.key];
+  if(a){stop();keepRange();a();return}
+ }
+}
+window.addEventListener('keydown',sumKey,true);
+
+/* ===== REPETIR A ÚLTIMA FORMATAÇÃO (F4 / Ctrl+Y, como no Word) ===== */
+let lastAct=null,inRepeat=false;
+const _fmtOrig=fmt;
+fmt=function(c,v){if(!inRepeat&&c!=='undo'&&c!=='redo')lastAct={c,v};return _fmtOrig(c,v)};
+const ACT_NAMES={bold:'negrito',italic:'itálico',underline:'sublinhado',strikeThrough:'tachado',foreColor:'cor do texto',hiliteColor:'marca-texto',fontSize:'tamanho da letra',justifyLeft:'alinhamento à esquerda',justifyCenter:'alinhamento centralizado',justifyRight:'alinhamento à direita',justifyFull:'texto justificado',formatBlock:'estilo do bloco',insertUnorderedList:'lista',insertOrderedList:'lista numerada',removeFormat:'limpar formatação',superscript:'sobrescrito',subscript:'subscrito',insertHorizontalRule:'linha divisória'};
+function sumRepeat(){
+ if(!lastAct){toast('Ainda não há o que repetir. Aplique uma formatação primeiro e depois selecione outro trecho.',true);return}
+ keepRange();inRepeat=true;
+ try{_fmtOrig(lastAct.c,lastAct.v)}finally{inRepeat=false}
+ uhSnap();toast('🔁 Repetido: '+(ACT_NAMES[lastAct.c]||lastAct.c));
+}
 function lrnExit(){learnState=null;render()}
 ['appVersion','appVersionLogin'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='Versão do sistema: '+APP_VERSION});
 render();
