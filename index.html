@@ -391,6 +391,8 @@ document.addEventListener('DOMContentLoaded',updateAuthUI);
     <button type="button" title="Sobrescrito" onclick="fmt('superscript')">x²</button>
     <button type="button" title="Subscrito" onclick="fmt('subscript')">x₂</button>
     <span class="rt-sep"></span>
+    <button type="button" class="rt-star" title="Figurinha de importante no início do texto (F2)" onclick="sumSticker('⭐')" style="background:#fff3c4!important;border-color:#f0c75e!important;font-weight:700">⭐ Importante</button>
+    <select class="rt-sel" title="Figurinhas" onchange="sumSticker(this.value);this.value=''"><option value="">Figurinhas ▾</option><option value="⭐">⭐ Importante</option><option value="🔥">🔥 Muito importante</option><option value="🚨">🚨 Urgente</option><option value="❗">❗ Atenção</option><option value="🎯">🎯 Cai muito na prova</option><option value="🧠">🧠 Decorar</option><option value="💡">💡 Dica</option><option value="⚠️">⚠️ Cuidado (pegadinha)</option></select>
     <button type="button" title="Limpar formatação" onclick="fmt('removeFormat')">🧹 Limpar</button>
    </div>
    <div class="rt-panel" id="rtp-cor">
@@ -679,7 +681,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.08-f'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.08-g'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -1978,7 +1980,7 @@ function foldToggle(h){const lvl=h.tagName==='H2'?2:3,f=h.dataset.fold==='1';h.d
 (function initEditorPro(){
  const modal=document.getElementById('sumModal'),ed=sumEd();
  const mk=(id,cls,html)=>{const e=document.createElement('div');e.id=id;if(cls)e.className=cls;e.innerHTML=html||'';modal.appendChild(e);return e};
- const sb=mk('selBar','','<button onclick="fmt(\'bold\')"><b>B</b></button><button onclick="fmt(\'italic\')"><i>I</i></button><button onclick="fmt(\'underline\')"><u>U</u></button><span class="sb-sep"></span><button style="background:#fff176" onclick="fmt(\'hiliteColor\',\'#fff176\')">🖍</button><button style="background:#a5f3a5" onclick="fmt(\'hiliteColor\',\'#a5f3a5\')">🖍</button><button style="background:#ffc9de" onclick="fmt(\'hiliteColor\',\'#ffc9de\')">🖍</button><span class="sb-sep"></span><button style="color:#ff8a80" onclick="fmt(\'foreColor\',\'#c93636\')"><b>A</b></button><button style="color:#82b1ff" onclick="fmt(\'foreColor\',\'#185adb\')"><b>A</b></button><span class="sb-sep"></span><button onclick="sumLink()">🔗</button><button onclick="fmt(\'removeFormat\')">🧹</button>');
+ const sb=mk('selBar','','<button onclick="fmt(\'bold\')"><b>B</b></button><button onclick="fmt(\'italic\')"><i>I</i></button><button onclick="fmt(\'underline\')"><u>U</u></button><span class="sb-sep"></span><button style="background:#fff176" onclick="fmt(\'hiliteColor\',\'#fff176\')">🖍</button><button style="background:#a5f3a5" onclick="fmt(\'hiliteColor\',\'#a5f3a5\')">🖍</button><button style="background:#ffc9de" onclick="fmt(\'hiliteColor\',\'#ffc9de\')">🖍</button><span class="sb-sep"></span><button style="color:#ff8a80" onclick="fmt(\'foreColor\',\'#c93636\')"><b>A</b></button><button style="color:#82b1ff" onclick="fmt(\'foreColor\',\'#185adb\')"><b>A</b></button><span class="sb-sep"></span><button onclick="sumSticker(\'⭐\')" title="Figurinha de importante">⭐</button><button onclick="sumLink()">🔗</button><button onclick="fmt(\'removeFormat\')">🧹</button>');
  sb.onmousedown=e=>e.preventDefault();
  mk('slashMenu','','');mk('sumPop','sum-pop','');
  const fx=mk('focusExit','btn','✖ Sair do modo foco');fx.onclick=toggleFocus;
@@ -2058,7 +2060,7 @@ function coExit(co){
  keepRange();coLast=null;sumDirty=true;uhSnap();autosaveSched();
 }
 function sumShortcuts(){
- const L=[['Ctrl + S','Salvar'],['Ctrl + Z','Desfazer'],['Ctrl + Y','Refazer; se não houver o que refazer, repete a última formatação (como no Word)'],['F4','Repetir a última formatação em outro trecho'],['Ctrl + Shift + Z','Refazer'],['Ctrl + K','Inserir link'],['Ctrl + F','Buscar e substituir'],['Ctrl + Shift + F  ou  F8','Modo foco (Esc sai)'],['Ctrl + Shift + V','Colar sem formatação'],['Ctrl + B / I / U','Negrito / Itálico / Sublinhado'],['Ctrl + Shift + X','Tachado'],['Ctrl + Shift + 1 / 2 / 0','Título / Subtítulo / Texto normal'],['Ctrl + Shift + 7 / 8','Lista numerada / com marcadores'],['Ctrl + Shift + L / E / R / J','Alinhar: esquerda / centro / direita / justificado'],['/','Menu para inserir blocos'],['Enter duas vezes','Sai de dentro de um destaque'],['Ctrl + /','Mostrar esta lista']];
+ const L=[['Ctrl + S','Salvar'],['Ctrl + Z','Desfazer'],['Ctrl + Y','Refazer; se não houver o que refazer, repete a última formatação (como no Word)'],['F4','Repetir a última formatação em outro trecho'],['F2','Figurinha de importante (⭐ ou a última que você usou)'],['Ctrl + Shift + Z','Refazer'],['Ctrl + K','Inserir link'],['Ctrl + F','Buscar e substituir'],['Ctrl + Shift + F  ou  F8','Modo foco (Esc sai)'],['Ctrl + Shift + V','Colar sem formatação'],['Ctrl + B / I / U','Negrito / Itálico / Sublinhado'],['Ctrl + Shift + X','Tachado'],['Ctrl + Shift + 1 / 2 / 0','Título / Subtítulo / Texto normal'],['Ctrl + Shift + 7 / 8','Lista numerada / com marcadores'],['Ctrl + Shift + L / E / R / J','Alinhar: esquerda / centro / direita / justificado'],['/','Menu para inserir blocos'],['Enter duas vezes','Sai de dentro de um destaque'],['Ctrl + /','Mostrar esta lista']];
  showPop('⌨️ Atalhos',L.map(x=>`<div class="toc-i" style="cursor:default"><b>${x[0]}</b><br><span class="muted">${x[1]}</span></div>`).join('')+'<p class="muted" style="font-size:11px;margin:6px 4px">Alguns atalhos do navegador (como Ctrl+N, Ctrl+T e Ctrl+W) não podem ser usados por sites.</p>');
 }
 function sumKey(e){
@@ -2076,6 +2078,7 @@ function sumKey(e){
  if(mod&&!sh&&K('y')){stop();uhSnap();if(ui<uh.length-1)sumRedo();else sumRepeat();return}
  if(mod&&sh&&K('z')){stop();sumRedo();return}
  if(k==='f4'){stop();sumRepeat();return}
+ if(k==='f2'){stop();keepRange();sumSticker(stickerLast);return}
  if(mod&&!sh&&K('k')){stop();sumLink();return}
  if(mod&&sh){
   const acts={Digit7:()=>fmt('insertOrderedList'),Digit8:()=>fmt('insertUnorderedList'),Digit1:()=>fmtBlock('H2'),Digit2:()=>fmtBlock('H3'),Digit0:()=>fmtBlock('P'),KeyL:()=>fmt('justifyLeft'),KeyE:()=>fmt('justifyCenter'),KeyR:()=>fmt('justifyRight'),KeyJ:()=>fmt('justifyFull'),KeyX:()=>fmt('strikeThrough')};
@@ -2096,6 +2099,25 @@ function sumRepeat(){
  try{_fmtOrig(lastAct.c,lastAct.v)}finally{inRepeat=false}
  uhSnap();toast('🔁 Repetido: '+(ACT_NAMES[lastAct.c]||lastAct.c));
 }
+
+/* ===== FIGURINHAS DE IMPORTANTE ===== */
+let stickerLast='⭐';
+function sumSticker(e){
+ if(!e)return;stickerLast=e;
+ restoreRange();const sel=getSelection();if(sel.rangeCount&&!sel.isCollapsed)sel.collapseToStart();
+ document.execCommand('insertHTML',false,'<span style="font-size:1.5em">'+esc(e)+'</span>&nbsp;');
+ sumDirty=true;uhSnap();
+}
+SLASH.unshift(
+ ['⭐ Importante','Figurinha no início do texto',()=>sumSticker('⭐')],
+ ['🔥 Muito importante','Figurinha',()=>sumSticker('🔥')],
+ ['🚨 Urgente','Figurinha',()=>sumSticker('🚨')],
+ ['❗ Atenção','Figurinha',()=>sumSticker('❗')],
+ ['🎯 Cai muito na prova','Figurinha',()=>sumSticker('🎯')],
+ ['🧠 Decorar','Figurinha',()=>sumSticker('🧠')],
+ ['💡 Dica','Figurinha',()=>sumSticker('💡')],
+ ['⚠️ Cuidado pegadinha','Figurinha',()=>sumSticker('⚠️')]
+);
 function lrnExit(){learnState=null;render()}
 ['appVersion','appVersionLogin'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='Versão do sistema: '+APP_VERSION});
 render();
