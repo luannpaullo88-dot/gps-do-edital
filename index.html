@@ -537,7 +537,7 @@ Raciocínio Lógico — Proposições"></textarea>
 
 <div class="section card" data-tab="decorar">
 <h2>🗒️ Decorar</h2>
-<p class="muted">Seu mural de post-its: escreva o que precisa <b>decorar</b> (prazos, números, artigos, macetes, siglas) sem limite de tamanho. Para marcar um post-it como <b>decorado</b>, clique em <b>✍️ Testar</b> e escreva de memória (só as palavras-chave e os números). Marque ❌ se ainda erra e fixe 📌 os mais importantes no topo.</p>
+<p class="muted">Seu mural de post-its: escreva o que precisa <b>decorar</b> (prazos, números, artigos, macetes, siglas) sem limite de tamanho. Para marcar um post-it como <b>decorado</b>, clique em <b>✍️ Testar</b> e escreva de memória (só as palavras-chave e os números). Você precisa <b>acertar 3 vezes</b> para ele ficar decorado. Marque ❌ se ainda erra e fixe 📌 os mais importantes no topo.</p>
 <div class="row"><div class="field"><label class="small">Assunto do edital</label><select id="dcSubject"></select></div></div>
 <textarea id="dcBulk" style="margin-top:10px;min-height:120px" placeholder="Escreva o post-it aqui.&#10;Enter uma vez continua no mesmo post-it.&#10;&#10;Aperte Enter duas vezes (linha em branco) para começar outro post-it:&#10;&#10;Prazo do recurso: 5 dias&#10;&#10;Peculato: art. 312 do CP"></textarea>
 <p class="muted small" style="margin:6px 0 0">💡 <b>Enter</b> = nova linha no mesmo post-it • <b>Enter duas vezes</b> (linha em branco) = novo post-it.</p>
@@ -693,7 +693,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.08-j'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.08-k'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -809,7 +809,7 @@ function normalizeStudyData(value){
  (Array.isArray(x.notes)?x.notes:[]).slice(0,3000).forEach(r=>{
   if(!r||typeof r!=='object')return;const sid=String(r.sid||'');if(!valid.has(sid))return;
   const tx=String(r.t??'').trim().slice(0,100000);if(!tx)return;
-  out.notes.push({id:cleanId(r.id)||newId(),sid,t:tx,c:Math.min(7,num(r.c)),rot:Math.max(-4,Math.min(4,Number(r.rot)||0)),st:[0,1,2].includes(Number(r.st))?Number(r.st):0,pin:!!r.pin,o:Number.isFinite(Number(r.o))?Number(r.o):0});
+  out.notes.push({id:cleanId(r.id)||newId(),sid,t:tx,c:Math.min(7,num(r.c)),rot:Math.max(-4,Math.min(4,Number(r.rot)||0)),st:[0,1,2].includes(Number(r.st))?Number(r.st):0,pin:!!r.pin,o:Number.isFinite(Number(r.o))?Number(r.o):0,ok:Number(r.st)===1?3:Math.min(3,num(r.ok))});
  });
  const dd=(x.dcDaily&&typeof x.dcDaily==='object')?x.dcDaily:{};
  out.dcDaily={date:vd(dd.date),ids:(Array.isArray(dd.ids)?dd.ids:[]).map(cleanId).filter(Boolean).slice(0,50)};
@@ -1696,11 +1696,11 @@ function dcAdd(){
  const parts=raw.replace(/^[ \t]*---[ \t]*$/gm,'').split(/\n[ \t]*\n/).map(x=>x.trim()).filter(Boolean);
  if(data.notes.length+parts.length>3000){alert('Limite de 3000 post-its por edital.');return}
  let o=data.notes.filter(n=>n.sid===sid).reduce((m,n)=>Math.max(m,n.o),-10)+10;
- parts.forEach(t=>{data.notes.push({id:newId(),sid,t:t.slice(0,100000),c:Math.floor(Math.random()*DC_COLORS.length),rot:Math.round((Math.random()*6-3)*10)/10,st:0,pin:false,o:o});o+=10});
+ parts.forEach(t=>{data.notes.push({id:newId(),sid,t:t.slice(0,100000),c:Math.floor(Math.random()*DC_COLORS.length),rot:Math.round((Math.random()*6-3)*10)/10,st:0,pin:false,o:o,ok:0});o+=10});
  box.value='';dcScope=sid;dcStatus='';dcClosed.delete(byId(sid).discipline);save();toast('🗒️ '+parts.length+' post-it(s) colado(s) no mural.');
 }
 function dcFind(id){return data.notes.find(n=>n.id===id)}
-function dcSet(id,v){const n=dcFind(id);if(!n)return;if(v===1&&n.st!==1){dcTestOpen(id);return}n.st=n.st===v?0:v;save()}
+function dcSet(id,v){const n=dcFind(id);if(!n)return;if(v===1&&n.st!==1){dcTestOpen(id);return}n.st=n.st===v?0:v;if(n.st!==0||v===1)n.ok=0;save()}
 function dcPin(id){const n=dcFind(id);if(!n)return;n.pin=!n.pin;save()}
 function dcEdit(id){const n=dcFind(id);if(!n)return;dcEditing=id;dcDraft=n.t;renderDecorar();const b=document.getElementById('dcEditBox');if(b)b.focus()}
 function dcSaveEdit(id){const n=dcFind(id),v=dcDraft.trim();if(!n)return;if(!v){alert('O post-it não pode ficar vazio.');return}n.t=v.slice(0,100000);dcEditing=null;save()}
@@ -1729,7 +1729,7 @@ function dcNoteHtml(n,daily){
  const drag=(!daily&&!edit)?` draggable="true" ondragstart="dcDragStart(event,'${n.id}')" ondragover="dcDragOver(event,'${n.id}')" ondrop="dcDrop(event,'${n.id}')"`:'';
  const body=edit
   ?`<textarea class="dc-edit" id="dcEditBox" oninput="dcDraft=this.value">${esc(dcDraft)}</textarea><div class="dc-act"><button onclick="dcSaveEdit('${n.id}')">💾 Salvar</button><button onclick="dcCancel()">Cancelar</button></div>`
-  :`${daily&&sj?`<div class="dc-from">${esc(sj.topic)}</div>`:''}<div class="dc-text">${esc(n.t)}</div><div class="dc-act">${n.st===1?`<button class="on" onclick="dcSet('${n.id}',1)" title="Decorado. Clique para desmarcar">✅ Decorado</button>`:`<button onclick="dcTestOpen('${n.id}')" title="Escreva de memória para marcar como decorado">✍️ Testar</button>`}<button class="${n.st===2?'on':''}" onclick="dcSet('${n.id}',2)" title="Ainda erro">❌</button><button class="${n.pin?'on':''}" onclick="dcPin('${n.id}')" title="Fixar no topo">📌</button>${daily?'':`<button onclick="dcEdit('${n.id}')" title="Editar">✏️</button><button class="dc-mv" onclick="dcMove('${n.id}',-1)">◀</button><button class="dc-mv" onclick="dcMove('${n.id}',1)">▶</button>`}<button onclick="dcDel('${n.id}')" title="Excluir">🗑</button></div>`;
+  :`${daily&&sj?`<div class="dc-from">${esc(sj.topic)}</div>`:''}<div class="dc-text">${esc(n.t)}</div><div class="dc-act">${n.st===1?`<button class="on" onclick="dcSet('${n.id}',1)" title="Decorado. Clique para desmarcar">✅ Decorado</button>`:`<button onclick="dcTestOpen('${n.id}')" title="Escreva de memória. É preciso acertar 3 vezes para ficar decorado">✍️ Testar${n.ok?' '+n.ok+'/3':''}</button>`}<button class="${n.st===2?'on':''}" onclick="dcSet('${n.id}',2)" title="Ainda erro">❌</button><button class="${n.pin?'on':''}" onclick="dcPin('${n.id}')" title="Fixar no topo">📌</button>${daily?'':`<button onclick="dcEdit('${n.id}')" title="Editar">✏️</button><button class="dc-mv" onclick="dcMove('${n.id}',-1)">◀</button><button class="dc-mv" onclick="dcMove('${n.id}',1)">▶</button>`}<button onclick="dcDel('${n.id}')" title="Excluir">🗑</button></div>`;
  return `<div class="dc-note s${n.st}${n.pin?' pin':''}" style="--nc:${DC_COLORS[n.c%DC_COLORS.length]};--rot:${n.rot}deg"${drag}>${body}</div>`;
 }
 function renderDecorar(){
@@ -2152,7 +2152,8 @@ function dcTestOpen(id){
  document.getElementById('dcTestFrom').textContent=sj?sj.discipline+' — '+sj.topic:'';
  const sp=dcSplit(n.t);dcTestBody=sp.body;
  document.getElementById('dcTestHead').style.display=sp.head?'':'none';document.getElementById('dcTestHeadTxt').textContent=sp.head;
- document.getElementById('dcTestHint').innerHTML=sp.head?'Aparece só a <b>primeira linha</b> (o conceito). Escreva <b>o que vem depois</b>, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual). Se acertar, vira ✅ decorado.':'O post-it está <b>escondido</b>. Escreva o que você lembra, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual). Se acertar, vira ✅ decorado.';
+ document.getElementById('dcTestHint').innerHTML=sp.head?'Aparece só a <b>primeira linha</b> (o conceito). Escreva <b>o que vem depois</b>, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual). Acerte <b>3 vezes</b> para ficar ✅ decorado.':'O post-it está <b>escondido</b>. Escreva o que você lembra, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual). Acerte <b>3 vezes</b> para ficar ✅ decorado.';
+ document.getElementById('dcTestHint').innerHTML+=' <br><b>Acertos: '+(n.ok||0)+'/3</b>';
  const a=document.getElementById('dcTestAns');a.value='';a.readOnly=false;
  document.getElementById('dcTestRes').innerHTML='';document.getElementById('dcTestBtn').style.display='';
  document.getElementById('dcTest').classList.add('open');setTimeout(()=>a.focus(),60);
@@ -2164,7 +2165,12 @@ function dcTestCheck(){
  const g=dcGrade(a.value,dcTestBody);a.readOnly=true;document.getElementById('dcTestBtn').style.display='none';
  const kw=g.keys.length?`<p><b>Palavras-chave:</b> ${g.keys.map((k,i)=>(g.hit[i]?'✅ ':'❌ ')+esc(k.o)).join(' &nbsp; ')}</p><p class="muted">Você citou ${g.n} de ${g.keys.length} (mínimo ${g.need})${g.numMiss?'. Faltou algum número, e os números precisam estar certos.':'.'}</p>`:'';
  const res=document.getElementById('dcTestRes');
- if(g.ok){n.st=1;save();res.innerHTML=`<div class="metric"><b>🎉 Você decorou! O post-it ficou como decorado.</b>${kw}<p><b>O post-it dizia:</b></p><div class="dc-orig">${esc(n.t)}</div><button class="btn" onclick="dcTestClose()">Fechar</button></div>`}
+ if(g.ok){
+  n.ok=Math.min(3,(n.ok||0)+1);const done=n.ok>=3;if(done)n.st=1;save();
+  res.innerHTML=done
+   ?`<div class="metric"><b>🎉 Você decorou! 3 acertos de 3: o post-it ficou como decorado.</b>${kw}<p><b>O post-it dizia:</b></p><div class="dc-orig">${esc(n.t)}</div><button class="btn" onclick="dcTestClose()">Fechar</button></div>`
+   :`<div class="metric"><b>✅ Acertou! Progresso: ${n.ok}/3</b>${kw}<p><b>O post-it dizia:</b></p><div class="dc-orig">${esc(n.t)}</div><p class="muted">Faltam ${3-n.ok} acerto(s) para ficar decorado.</p><div class="actions"><button class="btn" onclick="dcTestOpen('${n.id}')">🔁 Testar de novo agora</button><button class="btn light" onclick="dcTestClose()">Fechar (continuo depois)</button></div></div>`;
+ }
  else res.innerHTML=`<div class="metric"><b>❌ Ainda não foi dessa vez.</b>${kw}<p><b>O post-it dizia:</b></p><div class="dc-orig">${esc(n.t)}</div><div class="actions" style="margin-top:10px"><button class="btn" onclick="dcTestOpen('${n.id}')">🔁 Tentar de novo</button><button class="btn danger" onclick="dcSet('${n.id}',2);dcTestClose()">❌ Marcar como ainda erro</button><button class="btn light" onclick="dcTestClose()">Fechar</button></div></div>`;
 }
 function lrnExit(){learnState=null;render()}
