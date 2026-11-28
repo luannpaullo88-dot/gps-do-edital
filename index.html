@@ -259,7 +259,7 @@ details.sum-disc>summary::-webkit-details-marker{display:none}details.sum-disc[o
 #sumModal.readmode .rt-editor h2,#sumModal.readmode .rt-editor h3,.sum-view h2,.sum-view h3{cursor:pointer}
 #sumModal.readmode .rt-editor h2::before,#sumModal.readmode .rt-editor h3::before,.sum-view h2::before,.sum-view h3::before{content:'▾ ';opacity:.45}
 .rt-editor h2[data-fold="1"]::before,.rt-editor h3[data-fold="1"]::before{content:'▸ '!important}
-.dc-test{display:none;position:fixed;inset:0;background:rgba(8,15,30,.6);z-index:190;align-items:center;justify-content:center;padding:12px}
+.dc-test{display:none;position:fixed;inset:0;background:#04070d;z-index:190;align-items:center;justify-content:center;padding:12px}
 .dc-test.open{display:flex}
 .dc-test-box{background:var(--card);color:var(--text);border-radius:16px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .dc-orig{background:#fff59d;color:#2b2b2b;border-radius:8px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;word-break:break-word;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive}
@@ -358,8 +358,9 @@ document.addEventListener('DOMContentLoaded',updateAuthUI);
 <div id="dcTest" class="dc-test"><div class="dc-test-box">
  <div class="actions" style="justify-content:space-between;align-items:center"><b>✍️ Escreva de memória</b><button type="button" class="btn light" onclick="dcTestClose()">✖</button></div>
  <div class="dc-from" id="dcTestFrom" style="margin-top:8px"></div>
- <p class="muted" style="margin:6px 0 10px">O post-it está <b>escondido</b>. Escreva o que você lembra, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual). Se acertar, ele vira ✅ decorado.</p>
- <textarea id="dcTestAns" placeholder="Escreva aqui o que você lembra..." style="min-height:140px" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();dcTestCheck()}if(event.key==='Escape')dcTestClose()"></textarea>
+ <div id="dcTestHead" class="metric" style="margin:8px 0;display:none"><span class="muted">Conceito (primeira linha do post-it)</span><strong id="dcTestHeadTxt" style="font-size:18px;font-weight:600;white-space:pre-wrap;word-break:break-word"></strong></div>
+ <p class="muted" id="dcTestHint" style="margin:6px 0 10px"></p>
+ <textarea id="dcTestAns" placeholder="Escreva aqui o que vem depois..." style="min-height:140px" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();dcTestCheck()}if(event.key==='Escape')dcTestClose()"></textarea>
  <div class="actions" style="margin-top:10px"><button type="button" class="btn" id="dcTestBtn" onclick="dcTestCheck()">Conferir (Ctrl+Enter)</button></div>
  <div id="dcTestRes" style="margin-top:12px"></div>
 </div></div>
@@ -692,7 +693,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.08-i'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.08-j'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -2122,7 +2123,14 @@ function sumSticker(e){
 SLASH.unshift(['🔥 Muito importante','Figurinha no início do texto',()=>sumSticker('🔥')]);
 
 /* ===== DECORAR: teste "escreva de memória" ===== */
-let dcTestId=null;
+let dcTestId=null,dcTestBody='';
+function dcSplit(t){
+ const tx=String(t||'').trim(),L=tx.split('\n');
+ if(L.length>1){const head=L[0].trim(),body=L.slice(1).join('\n').trim();if(head&&body)return{head,body}}
+ const m=tx.match(/^(.{2,80}?)\s*(?:(?<!\d):(?!\d)|\s[—–-]\s)\s*([\s\S]+)$/u);
+ if(m&&m[2].trim()&&/\p{L}/u.test(m[1]))return{head:m[1].trim(),body:m[2].trim()};
+ return{head:'',body:tx};
+}
 function dcTok(w){const n=lrnNormWord(w);return/\d/.test(n)?n.replace(/\D/g,''):lrnStem(n)}
 function dcKeys(t){
  const toks=(String(t||'').match(/[\p{L}\p{N}]+/gu)||[]).map(o=>({o,n:lrnNormWord(o)})),m=new Map();
@@ -2142,6 +2150,9 @@ function dcGrade(ans,t){
 function dcTestOpen(id){
  const n=dcFind(id);if(!n)return;dcTestId=id;const sj=byId(n.sid);
  document.getElementById('dcTestFrom').textContent=sj?sj.discipline+' — '+sj.topic:'';
+ const sp=dcSplit(n.t);dcTestBody=sp.body;
+ document.getElementById('dcTestHead').style.display=sp.head?'':'none';document.getElementById('dcTestHeadTxt').textContent=sp.head;
+ document.getElementById('dcTestHint').innerHTML=sp.head?'Aparece só a <b>primeira linha</b> (o conceito). Escreva <b>o que vem depois</b>, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual). Se acertar, vira ✅ decorado.':'O post-it está <b>escondido</b>. Escreva o que você lembra, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual). Se acertar, vira ✅ decorado.';
  const a=document.getElementById('dcTestAns');a.value='';a.readOnly=false;
  document.getElementById('dcTestRes').innerHTML='';document.getElementById('dcTestBtn').style.display='';
  document.getElementById('dcTest').classList.add('open');setTimeout(()=>a.focus(),60);
@@ -2150,7 +2161,7 @@ function dcTestClose(){document.getElementById('dcTest').classList.remove('open'
 function dcTestCheck(){
  const n=dcFind(dcTestId);if(!n)return;
  const a=document.getElementById('dcTestAns');if(!a.value.trim()){toast('Escreva o que você lembra primeiro.',true);return}
- const g=dcGrade(a.value,n.t);a.readOnly=true;document.getElementById('dcTestBtn').style.display='none';
+ const g=dcGrade(a.value,dcTestBody);a.readOnly=true;document.getElementById('dcTestBtn').style.display='none';
  const kw=g.keys.length?`<p><b>Palavras-chave:</b> ${g.keys.map((k,i)=>(g.hit[i]?'✅ ':'❌ ')+esc(k.o)).join(' &nbsp; ')}</p><p class="muted">Você citou ${g.n} de ${g.keys.length} (mínimo ${g.need})${g.numMiss?'. Faltou algum número, e os números precisam estar certos.':'.'}</p>`:'';
  const res=document.getElementById('dcTestRes');
  if(g.ok){n.st=1;save();res.innerHTML=`<div class="metric"><b>🎉 Você decorou! O post-it ficou como decorado.</b>${kw}<p><b>O post-it dizia:</b></p><div class="dc-orig">${esc(n.t)}</div><button class="btn" onclick="dcTestClose()">Fechar</button></div>`}
