@@ -263,6 +263,7 @@ details.sum-disc>summary::-webkit-details-marker{display:none}details.sum-disc[o
 .dc-test.open{display:flex}
 .dc-test-box{background:var(--card);color:var(--text);border-radius:16px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .dc-orig{background:#fff59d;color:#2b2b2b;border-radius:8px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;word-break:break-word;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive}
+.fire-flash{outline:3px solid #ff6d00;outline-offset:3px;border-radius:6px;background:#ffe0b2}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -366,7 +367,7 @@ document.addEventListener('DOMContentLoaded',updateAuthUI);
 </div></div>
 <div id="sumModal" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
  <div class="sum-panel">
-  <div class="sum-head"><div><span class="muted">📄 Resumo do assunto</span><h3 id="sumTitle"></h3></div><span class="actions"><button type="button" class="btn light mob-only" onclick="toggleFmt()">🎨 Formatar</button><button type="button" class="btn mob-only" onclick="saveSummary()">💾 Salvar</button><span id="sumZoom" class="actions" style="display:none"><button type="button" class="btn light" onclick="sumZoom(-2)" title="Diminuir texto">A−</button><button type="button" class="btn light" onclick="sumZoom(2)" title="Aumentar texto">A+</button></span><button type="button" class="btn light" onclick="closeSummary()" aria-label="Fechar">✖</button></span></div>
+  <div class="sum-head"><div><span class="muted">📄 Resumo do assunto</span><h3 id="sumTitle"></h3></div><span class="actions"><button type="button" class="btn light" onclick="sumToc()" title="Sumário: títulos e itens marcados com 🔥">☰ Sumário</button><button type="button" class="btn light mob-only" onclick="toggleFmt()">🎨 Formatar</button><span id="sumZoom" class="actions" style="display:none"><button type="button" class="btn light" onclick="sumZoom(-2)" title="Diminuir texto">A−</button><button type="button" class="btn light" onclick="sumZoom(2)" title="Aumentar texto">A+</button></span><button type="button" class="btn light" onclick="closeSummary()" aria-label="Fechar">✖</button></span></div>
   <div class="rt-toolbar" onmousedown="if(event.target.tagName!=='INPUT')event.preventDefault()">
    <div class="rt-tabs">
     <button type="button" class="rt-tab on" data-p="txt" onclick="rtTab('txt')">✍️ Texto</button>
@@ -445,7 +446,7 @@ document.addEventListener('DOMContentLoaded',updateAuthUI);
     <div class="rt-hint">Clique dentro de uma célula antes de usar os botões. Arraste a borda direita da célula para ajustar a largura da coluna. Para criar a tabela, use a aba Inserir.</div>
    </div>
    <div class="rt-panel" id="rtp-fer">
-    <button type="button" onclick="sumToc()">☰ Sumário</button>
+    <button type="button" onclick="sumToc()">☰ Sumário (títulos e 🔥)</button>
     <button type="button" onclick="toggleFind()">🔍 Buscar e substituir</button>
     <button type="button" onclick="toggleFocus()" title="Atalho: Ctrl+Shift+F ou F8">🎯 Modo foco</button>
     <button type="button" onclick="sumShortcuts()">⌨️ Atalhos</button>
@@ -461,9 +462,8 @@ document.addEventListener('DOMContentLoaded',updateAuthUI);
   <div id="sumEditor" class="rt-editor" contenteditable="true" spellcheck="false"></div>
   <div class="sum-status"><span id="sumCount"></span><span id="sumState"></span></div>
   <div class="sum-foot">
-   <button type="button" id="sumDone" class="btn green" onclick="sumMarkDone()" style="display:none">✅ Salvar e marcar revisão como feita</button>
-   <button type="button" id="sumModeBtn" class="btn light" onclick="setSumMode(sumMode==='read'?'edit':'read')">👁️ Modo leitura</button>
-   <button type="button" id="sumSave" class="btn" onclick="saveSummary()">💾 Salvar resumo</button>
+   <button type="button" id="sumDone" class="btn green" onclick="sumMarkDone()" style="display:none">✅ Marcar revisão como feita</button>
+   <button type="button" id="sumModeBtn" title="Atalho: Ctrl+Enter" class="btn light" onclick="setSumMode(sumMode==='read'?'edit':'read')">👁️ Modo leitura</button>
    <button type="button" class="btn light" onclick="closeSummary()">Fechar</button>
   </div>
  </div>
@@ -693,7 +693,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.08-k'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.08-m'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -1145,9 +1145,9 @@ function setSumMode(m){
  document.getElementById('sumZoom').style.display=r?'':'none';document.getElementById('sumModal').style.setProperty('--rs',readSize+'px');
  document.getElementById('sumModal').classList.toggle('readmode',r);
  sumEd().contentEditable=r?'false':'true';
- document.getElementById('sumSave').style.display=r?'none':'';
+ 
  document.getElementById('sumModeBtn').textContent=r?'✏️ Editar':'👁️ Modo leitura';
- document.getElementById('sumDone').textContent=r?'✅ Marcar revisão como feita':'✅ Salvar e marcar revisão como feita';
+ document.getElementById('sumDone').textContent='✅ Marcar revisão como feita';
 }
 function hasSummary(s){const h=s.summary||'';return /<img/i.test(h)||h.replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').trim().length>0}
 function sumEd(){return document.getElementById('sumEditor')}
@@ -1214,7 +1214,7 @@ function renderSummariesTab(){
  if(sumOpenItem&&!withSum.some(s=>s.id===sumOpenItem))sumOpenItem=null;
  const discs=[...new Set(withSum.map(s=>s.discipline))],lbl={pendente:'🔴 Não estudado',estudando:'🔵 Estudando',estudado:'🟢 Estudado'};
  cnt.textContent=withSum.length+' resumo(s) em '+discs.length+' disciplina(s). Abra a disciplina e clique em um assunto para ver o resumo (um por vez).';
- box.innerHTML=discs.map(d=>{
+ box.innerHTML=fireIndexHtml()+discs.map(d=>{
   const list=withSum.filter(s=>s.discipline===d);
   return `<details class="sum-disc" data-d="${esc(d)}" ${sumOpenDiscs.has(d)?'open':''} ontoggle="toggleSumDisc(this)"><summary>${esc(d)} <span class="muted">(${list.length})</span></summary>`+
   list.map(s=>{const open=s.id===sumOpenItem;return `<div class="sum-item"><div class="sum-item-head" style="cursor:pointer" onclick="toggleSumItem('${s.id}')"><b>${open?'▾':'▸'} ${esc(s.topic)}</b><span class="actions"><span class="muted">${lbl[s.status]||''}</span><button class="btn light" style="padding:6px 10px;font-size:12px" onclick="event.stopPropagation();openSummary('${s.id}',null,'read')">👁️ Ler</button><button class="btn light" style="padding:6px 10px;font-size:12px" onclick="event.stopPropagation();openSummary('${s.id}')">✏️ Editar</button></span></div>${open?`<div class="rt-editor sum-view">${sanitizeHtml(s.summary)}</div>`:''}</div>`}).join('')+'</details>';
@@ -1717,6 +1717,11 @@ function dcDrop(e,id){
  if(!a||!b||a.id===b.id||a.sid!==b.sid||!!a.pin!==!!b.pin)return;
  const l=dcNotes(a.sid).filter(x=>!!x.pin===!!a.pin&&x.id!==a.id);l.splice(l.findIndex(x=>x.id===b.id),0,a);l.forEach((x,k)=>{x.o=k*10});save();
 }
+function dcGoResumo(sid){
+ const s=byId(sid);if(!s)return;
+ if(hasSummary(s))openSummary(sid,null,'read');
+ else{openSummary(sid);toast('📄 Este assunto ainda não tem resumo. Escreva o primeiro!')}
+}
 function dcToggle(el){if(el.open)dcClosed.delete(el.dataset.d);else dcClosed.add(el.dataset.d)}
 function dcDraw(){
  const g=f=>shuffle(data.notes.filter(f));
@@ -1729,7 +1734,7 @@ function dcNoteHtml(n,daily){
  const drag=(!daily&&!edit)?` draggable="true" ondragstart="dcDragStart(event,'${n.id}')" ondragover="dcDragOver(event,'${n.id}')" ondrop="dcDrop(event,'${n.id}')"`:'';
  const body=edit
   ?`<textarea class="dc-edit" id="dcEditBox" oninput="dcDraft=this.value">${esc(dcDraft)}</textarea><div class="dc-act"><button onclick="dcSaveEdit('${n.id}')">💾 Salvar</button><button onclick="dcCancel()">Cancelar</button></div>`
-  :`${daily&&sj?`<div class="dc-from">${esc(sj.topic)}</div>`:''}<div class="dc-text">${esc(n.t)}</div><div class="dc-act">${n.st===1?`<button class="on" onclick="dcSet('${n.id}',1)" title="Decorado. Clique para desmarcar">✅ Decorado</button>`:`<button onclick="dcTestOpen('${n.id}')" title="Escreva de memória. É preciso acertar 3 vezes para ficar decorado">✍️ Testar${n.ok?' '+n.ok+'/3':''}</button>`}<button class="${n.st===2?'on':''}" onclick="dcSet('${n.id}',2)" title="Ainda erro">❌</button><button class="${n.pin?'on':''}" onclick="dcPin('${n.id}')" title="Fixar no topo">📌</button>${daily?'':`<button onclick="dcEdit('${n.id}')" title="Editar">✏️</button><button class="dc-mv" onclick="dcMove('${n.id}',-1)">◀</button><button class="dc-mv" onclick="dcMove('${n.id}',1)">▶</button>`}<button onclick="dcDel('${n.id}')" title="Excluir">🗑</button></div>`;
+  :`${daily&&sj?`<div class="dc-from">${esc(sj.topic)}</div>`:''}<div class="dc-text">${esc(n.t)}</div><div class="dc-act">${n.st===1?`<button class="on" onclick="dcSet('${n.id}',1)" title="Decorado. Clique para desmarcar">✅ Decorado</button>`:`<button onclick="dcTestOpen('${n.id}')" title="Escreva de memória. É preciso acertar 3 vezes para ficar decorado">✍️ Testar${n.ok?' '+n.ok+'/3':''}</button>`}<button class="${n.st===2?'on':''}" onclick="dcSet('${n.id}',2)" title="Ainda erro">❌</button><button class="${n.pin?'on':''}" onclick="dcPin('${n.id}')" title="Fixar no topo">📌</button><button onclick="dcGoResumo('${n.sid}')" title="Abrir o resumo deste assunto">${hasSummary(sj||{})?'📄 Resumo':'📄＋'}</button>${daily?'':`<button onclick="dcEdit('${n.id}')" title="Editar">✏️</button><button class="dc-mv" onclick="dcMove('${n.id}',-1)">◀</button><button class="dc-mv" onclick="dcMove('${n.id}',1)">▶</button>`}<button onclick="dcDel('${n.id}')" title="Excluir">🗑</button></div>`;
  return `<div class="dc-note s${n.st}${n.pin?' pin':''}" style="--nc:${DC_COLORS[n.c%DC_COLORS.length]};--rot:${n.rot}deg"${drag}>${body}</div>`;
 }
 function renderDecorar(){
@@ -1866,9 +1871,45 @@ function sumTemplate(k){
 /* pop-ups: sumário e versões */
 function showPop(title,html){const p=document.getElementById('sumPop');p.innerHTML='<div class="pop-h"><b>'+title+'</b><button type="button" class="btn light" onclick="hidePop()">✖</button></div>'+html;p.style.display='block'}
 function hidePop(){const p=document.getElementById('sumPop');if(p)p.style.display='none'}
+function fireSpans(root){return[...root.querySelectorAll('span')].filter(e=>e.textContent.replace(/\u00a0/g,' ').trim()==='🔥')}
+function fireLine(sp,root){
+ const BLK=/^(BR|P|DIV|UL|OL|LI|H2|H3|TABLE|BLOCKQUOTE|PRE|HR|TR|TD|TH)$/;let t='',cur=sp,stop=false;
+ while(cur&&!stop){
+  for(let n=cur.nextSibling;n;n=n.nextSibling){if(n.nodeType===1&&BLK.test(n.nodeName)){stop=true;break}t+=n.textContent}
+  if(stop)break;cur=cur.parentNode;if(!cur||cur===root||BLK.test(cur.nodeName))break;
+ }
+ t=t.replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
+ return t.length>160?t.slice(0,157)+'…':t;
+}
+function fireOf(html){
+ const doc=new DOMParser().parseFromString('<body>'+(html||'')+'</body>','text/html');
+ return fireSpans(doc.body).map(e=>fireLine(e,doc.body));
+}
+const fireCache=new Map();
+function fireItemsOf(s){const c=fireCache.get(s.id);if(c&&c.h===s.summary)return c.items;const items=/🔥/.test(s.summary||'')?fireOf(s.summary):[];fireCache.set(s.id,{h:s.summary,items});return items}
+let fireIdxOpen=false;
+function fireIndexHtml(){
+ const groups=data.subjects.map(s=>({s,items:fireItemsOf(s)})).filter(g=>g.items.length);
+ if(!groups.length)return'';
+ const total=groups.reduce((a,g)=>a+g.items.length,0);
+ return `<details class="sum-disc" ${fireIdxOpen?'open':''} ontoggle="fireIdxOpen=this.open"><summary>🔥 Sumário dos muito importantes <span class="muted">(${total} em ${groups.length} resumo(s))</span></summary>`+
+  groups.map(g=>`<div style="margin:6px 0 12px"><b>${esc(g.s.discipline)} — ${esc(g.s.topic)}</b>`+g.items.map((t,i)=>`<div class="toc-i" onclick="fireOpen('${g.s.id}',${i})">🔥 ${esc(t||'(sem texto)')}</div>`).join('')+'</div>').join('')+'</details>';
+}
+function fireOpen(id,i){openSummary(id,null,'read');setTimeout(()=>fireGo(i,true),450)}
+function fireGo(i,keepPop){
+ const e=fireSpans(sumEd())[i];if(!e)return;
+ e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('fire-flash');setTimeout(()=>e.classList.remove('fire-flash'),2600);
+ if(!keepPop)hidePop();
+}
 function sumToc(){
- const hs=[...sumEd().querySelectorAll('h2,h3')];
- showPop('☰ Sumário',hs.length?hs.map((h,i)=>`<div class="toc-i" style="padding-left:${h.tagName==='H3'?20:6}px" onclick="tocGo(${i})">${esc(h.textContent.trim()||'(sem título)')}</div>`).join(''):'<p class="muted">Use <b>Título</b> e <b>Subtítulo</b> para criar o sumário.</p>');
+ const hs=[...sumEd().querySelectorAll('h2,h3')],fs=fireSpans(sumEd());let h='';
+ if(fs.length)h+='<div class="muted" style="padding:4px 6px;font-weight:700">🔥 Muito importante ('+fs.length+')</div>'+fs.map((e,i)=>`<div class="toc-i" onclick="fireGo(${i})">🔥 ${esc(fireLine(e,sumEd())||'(sem texto)')}</div>`).join('');
+ if(hs.length)h+='<div class="muted" style="padding:8px 6px 4px;font-weight:700">Títulos</div>'+hs.map((x,i)=>`<div class="toc-i" style="padding-left:${x.tagName==='H3'?20:6}px" onclick="tocGo(${i})">${esc(x.textContent.trim()||'(sem título)')}</div>`).join('');
+ showPop('☰ Sumário',h||'<p class="muted">Use <b>Título</b> e <b>Subtítulo</b>, ou marque trechos com a figurinha <b>🔥</b> (menu "/" ou F2), para montar o sumário.</p>');
+}
+function sumToggleMode(){
+ if(!sumId)return;if(sumMode!=='read'&&sumDirty)saveSummary(true);
+ setSumMode(sumMode==='read'?'edit':'read');hidePop();
 }
 function tocGo(i){const h=sumEd().querySelectorAll('h2,h3')[i];if(h){h.scrollIntoView({behavior:'smooth',block:'start'});hidePop()}}
 function sumHist(){
@@ -2072,7 +2113,7 @@ function coExit(co){
  keepRange();coLast=null;sumDirty=true;uhSnap();autosaveSched();
 }
 function sumShortcuts(){
- const L=[['Ctrl + S','Salvar'],['Ctrl + Z','Desfazer'],['Ctrl + Y','Refazer; se não houver o que refazer, repete a última formatação (como no Word)'],['F4','Repetir a última formatação em outro trecho'],['F2','Figurinha 🔥 de muito importante no início do texto'],['Ctrl + Shift + Z','Refazer'],['Ctrl + K','Inserir link'],['Ctrl + F','Buscar e substituir'],['Ctrl + Shift + F  ou  F8','Modo foco (Esc sai)'],['Ctrl + Shift + V','Colar sem formatação'],['Ctrl + B / I / U','Negrito / Itálico / Sublinhado'],['Ctrl + Shift + X','Tachado'],['Ctrl + Shift + 1 / 2 / 0','Título / Subtítulo / Texto normal'],['Ctrl + Shift + 7 / 8','Lista numerada / com marcadores'],['Ctrl + Shift + L / E / R / J','Alinhar: esquerda / centro / direita / justificado'],['/','Menu para inserir blocos'],['Enter duas vezes','Sai de dentro de um destaque'],['Ctrl + /','Mostrar esta lista']];
+ const L=[['Ctrl + S','Salvar agora (o resumo já salva sozinho)'],['Ctrl + Z','Desfazer'],['Ctrl + Y','Refazer; se não houver o que refazer, repete a última formatação (como no Word)'],['Ctrl + Enter','Alternar entre edição e modo leitura'],['F4','Repetir a última formatação em outro trecho'],['F2','Figurinha 🔥 de muito importante no início do texto'],['Ctrl + Shift + Z','Refazer'],['Ctrl + K','Inserir link'],['Ctrl + F','Buscar e substituir'],['Ctrl + Shift + F  ou  F8','Modo foco (Esc sai)'],['Ctrl + Shift + V','Colar sem formatação'],['Ctrl + B / I / U','Negrito / Itálico / Sublinhado'],['Ctrl + Shift + X','Tachado'],['Ctrl + Shift + 1 / 2 / 0','Título / Subtítulo / Texto normal'],['Ctrl + Shift + 7 / 8','Lista numerada / com marcadores'],['Ctrl + Shift + L / E / R / J','Alinhar: esquerda / centro / direita / justificado'],['/','Menu para inserir blocos'],['Enter duas vezes','Sai de dentro de um destaque'],['Ctrl + /','Mostrar esta lista']];
  showPop('⌨️ Atalhos',L.map(x=>`<div class="toc-i" style="cursor:default"><b>${x[0]}</b><br><span class="muted">${x[1]}</span></div>`).join('')+'<p class="muted" style="font-size:11px;margin:6px 4px">Alguns atalhos do navegador (como Ctrl+N, Ctrl+T e Ctrl+W) não podem ser usados por sites.</p>');
 }
 function sumKey(e){
@@ -2082,6 +2123,7 @@ function sumKey(e){
  const stop=()=>{e.preventDefault();e.stopPropagation()},K=x=>k===x||c==='Key'+x.toUpperCase();
  if(k==='f8'||(mod&&sh&&K('f'))){stop();toggleFocus();return}
  if(mod&&(k==='/'||c==='Slash')){stop();sumShortcuts();return}
+ if(mod&&!sh&&e.key==='Enter'){stop();sumToggleMode();return}
  if(mod&&!sh&&K('s')){stop();if(!read)saveSummary();return}
  if(mod&&!sh&&K('f')&&!read){stop();toggleFind();return}
  if(read||fld)return;
