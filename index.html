@@ -693,7 +693,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.08-m'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.08-n'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -2134,6 +2134,7 @@ function sumKey(e){
  if(k==='f4'){stop();sumRepeat();return}
  if(k==='f2'){stop();keepRange();sumSticker('🔥');return}
  if(mod&&!sh&&K('k')){stop();sumLink();return}
+ if(mod&&!sh&&(K('b')||K('i')||K('u'))){stop();keepRange();fmt(K('b')?'bold':K('i')?'italic':'underline');return}
  if(mod&&sh){
   const acts={Digit7:()=>fmt('insertOrderedList'),Digit8:()=>fmt('insertUnorderedList'),Digit1:()=>fmtBlock('H2'),Digit2:()=>fmtBlock('H3'),Digit0:()=>fmtBlock('P'),KeyL:()=>fmt('justifyLeft'),KeyE:()=>fmt('justifyCenter'),KeyR:()=>fmt('justifyRight'),KeyJ:()=>fmt('justifyFull'),KeyX:()=>fmt('strikeThrough')};
   const a=acts[c]||({'&':acts.Digit7,'*':acts.Digit8,'!':acts.Digit1,'@':acts.Digit2,')':acts.Digit0})[e.key];
