@@ -357,7 +357,7 @@ document.addEventListener('DOMContentLoaded',updateAuthUI);
 </header>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="dcTest" class="dc-test"><div class="dc-test-box">
- <div class="actions" style="justify-content:space-between;align-items:center"><b>✍️ Escreva de memória</b><button type="button" class="btn light" onclick="dcTestClose()">✖</button></div>
+ <div class="actions" style="justify-content:space-between;align-items:center"><b id="dcTestTitle">✍️ Escreva de memória</b><button type="button" class="btn light" onclick="dcTestClose()">✖</button></div>
  <div class="dc-from" id="dcTestFrom" style="margin-top:8px"></div>
  <div id="dcTestHead" class="metric" style="margin:8px 0;display:none"><span class="muted">Conceito (primeira linha do post-it)</span><strong id="dcTestHeadTxt" style="font-size:18px;font-weight:600;white-space:pre-wrap;word-break:break-word"></strong></div>
  <p class="muted" id="dcTestHint" style="margin:6px 0 10px"></p>
@@ -537,12 +537,13 @@ Raciocínio Lógico — Proposições"></textarea>
 
 <div class="section card" data-tab="decorar">
 <h2>🗒️ Decorar</h2>
-<p class="muted">Seu mural de post-its: escreva o que precisa <b>decorar</b> (prazos, números, artigos, macetes, siglas) sem limite de tamanho. Para marcar um post-it como <b>decorado</b>, clique em <b>✍️ Testar</b> e escreva de memória (só as palavras-chave e os números). Você precisa <b>acertar 3 vezes</b> para ele ficar decorado. Marque ❌ se ainda erra e fixe 📌 os mais importantes no topo.</p>
+<p class="muted">Seu mural de post-its: escreva o que precisa <b>decorar</b> (prazos, números, artigos, macetes, siglas) sem limite de tamanho. Para marcar um post-it como <b>decorado</b>, clique em <b>✍️ Testar</b> e escreva de memória (só as palavras-chave e os números). Você precisa <b>acertar 3 vezes seguidas</b> (um erro zera o contador). No dia seguinte ele volta para uma revisão rápida, em que basta <b>acertar 1 vez</b>. Marque ❌ se ainda erra e fixe 📌 os mais importantes no topo.</p>
 <div class="row"><div class="field"><label class="small">Assunto do edital</label><select id="dcSubject"></select></div></div>
 <textarea id="dcBulk" style="margin-top:10px;min-height:120px" placeholder="Escreva o post-it aqui.&#10;Enter uma vez continua no mesmo post-it.&#10;&#10;Aperte Enter duas vezes (linha em branco) para começar outro post-it:&#10;&#10;Prazo do recurso: 5 dias&#10;&#10;Peculato: art. 312 do CP"></textarea>
 <p class="muted small" style="margin:6px 0 0">💡 <b>Enter</b> = nova linha no mesmo post-it • <b>Enter duas vezes</b> (linha em branco) = novo post-it.</p>
 <div class="actions" style="margin-top:10px"><button class="btn green" onclick="dcAdd()">➕ Colar no mural</button></div>
 <p class="muted" id="dcStats" style="margin-top:14px"></p>
+<div id="dcDueBox" style="margin:12px 0"></div>
 <h3 class="today-title" style="margin-top:20px">🌅 Mural do dia</h3>
 <p class="muted" style="margin-top:0">Os post-its para ler hoje: primeiro os fixados e os que você ainda erra, depois os novos.</p>
 <div class="actions" style="margin-bottom:10px"><button class="btn light" onclick="dcDailyNew()">🔄 Sortear de novo</button></div>
@@ -670,6 +671,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
       sections.forEach(x=>x.el.classList.toggle('active',x.el.id===id));
       [...nav.children].forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
       if(window._gpsBottomUpdate)window._gpsBottomUpdate(id);
+      if(window._gpsTabHook)window._gpsTabHook(id);
       try{localStorage.setItem('gps_active_tab',id)}catch(e){}
       window.scrollTo({top:0,behavior:'smooth'});
     }
@@ -693,7 +695,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.08-n'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.08-o'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -809,7 +811,7 @@ function normalizeStudyData(value){
  (Array.isArray(x.notes)?x.notes:[]).slice(0,3000).forEach(r=>{
   if(!r||typeof r!=='object')return;const sid=String(r.sid||'');if(!valid.has(sid))return;
   const tx=String(r.t??'').trim().slice(0,100000);if(!tx)return;
-  out.notes.push({id:cleanId(r.id)||newId(),sid,t:tx,c:Math.min(7,num(r.c)),rot:Math.max(-4,Math.min(4,Number(r.rot)||0)),st:[0,1,2].includes(Number(r.st))?Number(r.st):0,pin:!!r.pin,o:Number.isFinite(Number(r.o))?Number(r.o):0,ok:Number(r.st)===1?3:Math.min(3,num(r.ok))});
+  out.notes.push({id:cleanId(r.id)||newId(),sid,t:tx,c:Math.min(7,num(r.c)),rot:Math.max(-4,Math.min(4,Number(r.rot)||0)),st:[0,1,2].includes(Number(r.st))?Number(r.st):0,pin:!!r.pin,o:Number.isFinite(Number(r.o))?Number(r.o):0,ok:Number(r.st)===1?3:Math.min(3,num(r.ok)),rv:Number(r.st)===1?(vd(r.rv)||today()):'',rl:Math.min(5,num(r.rl))});
  });
  const dd=(x.dcDaily&&typeof x.dcDaily==='object')?x.dcDaily:{};
  out.dcDaily={date:vd(dd.date),ids:(Array.isArray(dd.ids)?dd.ids:[]).map(cleanId).filter(Boolean).slice(0,50)};
@@ -1696,11 +1698,11 @@ function dcAdd(){
  const parts=raw.replace(/^[ \t]*---[ \t]*$/gm,'').split(/\n[ \t]*\n/).map(x=>x.trim()).filter(Boolean);
  if(data.notes.length+parts.length>3000){alert('Limite de 3000 post-its por edital.');return}
  let o=data.notes.filter(n=>n.sid===sid).reduce((m,n)=>Math.max(m,n.o),-10)+10;
- parts.forEach(t=>{data.notes.push({id:newId(),sid,t:t.slice(0,100000),c:Math.floor(Math.random()*DC_COLORS.length),rot:Math.round((Math.random()*6-3)*10)/10,st:0,pin:false,o:o,ok:0});o+=10});
+ parts.forEach(t=>{data.notes.push({id:newId(),sid,t:t.slice(0,100000),c:Math.floor(Math.random()*DC_COLORS.length),rot:Math.round((Math.random()*6-3)*10)/10,st:0,pin:false,o:o,ok:0,rv:'',rl:0});o+=10});
  box.value='';dcScope=sid;dcStatus='';dcClosed.delete(byId(sid).discipline);save();toast('🗒️ '+parts.length+' post-it(s) colado(s) no mural.');
 }
 function dcFind(id){return data.notes.find(n=>n.id===id)}
-function dcSet(id,v){const n=dcFind(id);if(!n)return;if(v===1&&n.st!==1){dcTestOpen(id);return}n.st=n.st===v?0:v;if(n.st!==0||v===1)n.ok=0;save()}
+function dcSet(id,v){const n=dcFind(id);if(!n)return;if(v===1&&n.st!==1){dcTestOpen(id);return}n.st=n.st===v?0:v;if(n.st!==0||v===1)n.ok=0;if(n.st!==1){n.rv='';n.rl=0}save()}
 function dcPin(id){const n=dcFind(id);if(!n)return;n.pin=!n.pin;save()}
 function dcEdit(id){const n=dcFind(id);if(!n)return;dcEditing=id;dcDraft=n.t;renderDecorar();const b=document.getElementById('dcEditBox');if(b)b.focus()}
 function dcSaveEdit(id){const n=dcFind(id),v=dcDraft.trim();if(!n)return;if(!v){alert('O post-it não pode ficar vazio.');return}n.t=v.slice(0,100000);dcEditing=null;save()}
@@ -1748,6 +1750,7 @@ function renderDecorar(){
  fs.value=dcScope;document.getElementById('dcStatus').value=dcStatus;
  const N=data.notes.length,d1=data.notes.filter(n=>n.st===1).length,d2=data.notes.filter(n=>n.st===2).length;
  document.getElementById('dcStats').innerHTML=N?`<b>${N}</b> post-it(s) • ✅ <b>${d1}</b> decorei • ❌ <b>${d2}</b> ainda erro • 🆕 <b>${N-d1-d2}</b> novo(s)`:'Nenhum post-it ainda. Cole o primeiro acima!';
+ dcDueRender();
  // mural do dia (sorteia sozinho uma vez por dia)
  let dn=data.dcDaily.ids.map(dcFind).filter(Boolean);
  if(N&&(data.dcDaily.date!==today()||!dn.length)){dcDraw();persist();dn=data.dcDaily.ids.map(dcFind).filter(Boolean)}
@@ -2190,31 +2193,68 @@ function dcGrade(ans,t){
  const n=hit.filter(Boolean).length,need=lrnNeed(keys.length),numMiss=keys.some((k,i)=>k.num&&!hit[i]);
  return{ok:n>=need&&!numMiss,keys,hit,need,n,numMiss};
 }
-function dcTestOpen(id){
- const n=dcFind(id);if(!n)return;dcTestId=id;const sj=byId(n.sid);
+let dcTestMode='test',dcRev=null;
+const DC_INT=[1,3,7,15,30];
+function dcDue(){const t=today();return data.notes.filter(n=>n.st===1&&n.rv&&n.rv<=t)}
+function dcDueRender(){
+ const b=document.getElementById('dcDueBox');if(!b)return;
+ const due=dcDue(),t=today(),next=data.notes.filter(n=>n.st===1&&n.rv&&n.rv>t).map(n=>n.rv).sort()[0];
+ b.innerHTML=due.length?`<div class="metric" style="border-left:4px solid #2563eb"><b>🔁 ${due.length} post-it(s) decorado(s) para revisar hoje</b><p class="muted" style="margin:4px 0 8px">Basta acertar 1 vez cada um.</p><button class="btn" onclick="dcReviewStart()">Revisar agora</button></div>`:(next?`<p class="muted">🔁 Nenhuma revisão para hoje. Próxima: <b>${formatDate(next)}</b>.</p>`:'');
+}
+function dcReviewStart(){
+ const q=shuffle(dcDue().map(n=>n.id));if(!q.length){toast('Nenhum post-it para revisar hoje. 👏');return}
+ dcRev={queue:q,i:0};dcReviewShow();
+}
+function dcReviewShow(){if(!dcRev||dcRev.i>=dcRev.queue.length){dcReviewEnd();return}dcTestOpen(dcRev.queue[dcRev.i],true)}
+function dcReviewNext(){if(dcRev){dcRev.i++;dcReviewShow()}else dcTestClose()}
+function dcReviewFail(id){dcSet(id,2);dcReviewNext()}
+function dcReviewEnd(){
+ dcRev=null;dcTestId=null;
+ document.getElementById('dcTestTitle').textContent='🔁 Revisão concluída';
+ ['dcTestHead'].forEach(i=>{document.getElementById(i).style.display='none'});
+ document.getElementById('dcTestHint').innerHTML='';document.getElementById('dcTestFrom').textContent='';
+ document.getElementById('dcTestAns').style.display='none';document.getElementById('dcTestBtn').style.display='none';
+ document.getElementById('dcTestRes').innerHTML='<div class="metric"><b>🎉 Revisão concluída!</b><p class="muted">Os post-its revisados voltam em intervalos cada vez maiores (1, 3, 7, 15 e 30 dias).</p><button class="btn" onclick="dcTestClose()">Fechar</button></div>';
+ document.getElementById('dcTest').classList.add('open');
+}
+function dcMaybePrompt(){
+ try{const t=today();if(localStorage.getItem('gps_dc_prompt')===t||!dcDue().length)return;localStorage.setItem('gps_dc_prompt',t);setTimeout(dcReviewStart,300)}catch(e){}
+}
+window._gpsTabHook=id=>{if(id==='gps-tab-decorar')dcMaybePrompt()};
+function dcTestOpen(id,review){
+ const n=dcFind(id);if(!n)return;dcTestId=id;dcTestMode=review?'review':'test';const sj=byId(n.sid);
+ document.getElementById('dcTestTitle').textContent=review?'🔁 Revisão'+(dcRev?' ('+(dcRev.i+1)+'/'+dcRev.queue.length+')':''):'✍️ Escreva de memória';
  document.getElementById('dcTestFrom').textContent=sj?sj.discipline+' — '+sj.topic:'';
  const sp=dcSplit(n.t);dcTestBody=sp.body;
  document.getElementById('dcTestHead').style.display=sp.head?'':'none';document.getElementById('dcTestHeadTxt').textContent=sp.head;
- document.getElementById('dcTestHint').innerHTML=sp.head?'Aparece só a <b>primeira linha</b> (o conceito). Escreva <b>o que vem depois</b>, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual). Acerte <b>3 vezes</b> para ficar ✅ decorado.':'O post-it está <b>escondido</b>. Escreva o que você lembra, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual). Acerte <b>3 vezes</b> para ficar ✅ decorado.';
- document.getElementById('dcTestHint').innerHTML+=' <br><b>Acertos: '+(n.ok||0)+'/3</b>';
- const a=document.getElementById('dcTestAns');a.value='';a.readOnly=false;
+ document.getElementById('dcTestHint').innerHTML=(sp.head?'Aparece só a <b>primeira linha</b> (o conceito). Escreva <b>o que vem depois</b>, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual).':'O post-it está <b>escondido</b>. Escreva o que você lembra, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual).')+(review?'<br><b>Basta acertar 1 vez</b> para ele continuar decorado.':'<br>Acerte <b>3 vezes seguidas</b> para ficar ✅ decorado (um erro zera o contador). <b>Acertos seguidos: '+(n.ok||0)+'/3</b>');
+ const a=document.getElementById('dcTestAns');a.style.display='';a.value='';a.readOnly=false;
  document.getElementById('dcTestRes').innerHTML='';document.getElementById('dcTestBtn').style.display='';
  document.getElementById('dcTest').classList.add('open');setTimeout(()=>a.focus(),60);
 }
-function dcTestClose(){document.getElementById('dcTest').classList.remove('open');dcTestId=null}
+function dcTestClose(){document.getElementById('dcTest').classList.remove('open');dcTestId=null;dcRev=null}
 function dcTestCheck(){
  const n=dcFind(dcTestId);if(!n)return;
  const a=document.getElementById('dcTestAns');if(!a.value.trim()){toast('Escreva o que você lembra primeiro.',true);return}
- const g=dcGrade(a.value,dcTestBody);a.readOnly=true;document.getElementById('dcTestBtn').style.display='none';
+ const g=dcGrade(a.value,dcTestBody),rv=dcTestMode==='review',res=document.getElementById('dcTestRes');a.readOnly=true;document.getElementById('dcTestBtn').style.display='none';
  const kw=g.keys.length?`<p><b>Palavras-chave:</b> ${g.keys.map((k,i)=>(g.hit[i]?'✅ ':'❌ ')+esc(k.o)).join(' &nbsp; ')}</p><p class="muted">Você citou ${g.n} de ${g.keys.length} (mínimo ${g.need})${g.numMiss?'. Faltou algum número, e os números precisam estar certos.':'.'}</p>`:'';
- const res=document.getElementById('dcTestRes');
- if(g.ok){
-  n.ok=Math.min(3,(n.ok||0)+1);const done=n.ok>=3;if(done)n.st=1;save();
-  res.innerHTML=done
-   ?`<div class="metric"><b>🎉 Você decorou! 3 acertos de 3: o post-it ficou como decorado.</b>${kw}<p><b>O post-it dizia:</b></p><div class="dc-orig">${esc(n.t)}</div><button class="btn" onclick="dcTestClose()">Fechar</button></div>`
-   :`<div class="metric"><b>✅ Acertou! Progresso: ${n.ok}/3</b>${kw}<p><b>O post-it dizia:</b></p><div class="dc-orig">${esc(n.t)}</div><p class="muted">Faltam ${3-n.ok} acerto(s) para ficar decorado.</p><div class="actions"><button class="btn" onclick="dcTestOpen('${n.id}')">🔁 Testar de novo agora</button><button class="btn light" onclick="dcTestClose()">Fechar (continuo depois)</button></div></div>`;
+ const orig=`<p><b>O post-it dizia:</b></p><div class="dc-orig">${esc(n.t)}</div>`,again=`<button class="btn" onclick="dcTestOpen('${n.id}',${rv})">🔁 Tentar de novo</button>`;
+ if(rv){
+  if(g.ok){
+   n.rl=(n.rl||0)+1;const d=DC_INT[Math.min(n.rl,DC_INT.length-1)];n.rv=addDays(today(),d);save();
+   res.innerHTML=`<div class="metric"><b>✅ Revisado! Continua decorado.</b>${kw}${orig}<p class="muted">Próxima revisão em ${d} dia(s).</p><button class="btn" onclick="dcReviewNext()">${dcRev&&dcRev.i+1<dcRev.queue.length?'Próximo ➡️':'Concluir'}</button></div>`;
+  }else res.innerHTML=`<div class="metric"><b>❌ Não foi dessa vez.</b>${kw}${orig}<div class="actions" style="margin-top:10px">${again}<button class="btn danger" onclick="dcReviewFail('${n.id}')">❌ Voltou a ficar como ainda erro</button><button class="btn light" onclick="dcReviewNext()">Pular (revisar depois)</button></div></div>`;
+  return;
  }
- else res.innerHTML=`<div class="metric"><b>❌ Ainda não foi dessa vez.</b>${kw}<p><b>O post-it dizia:</b></p><div class="dc-orig">${esc(n.t)}</div><div class="actions" style="margin-top:10px"><button class="btn" onclick="dcTestOpen('${n.id}')">🔁 Tentar de novo</button><button class="btn danger" onclick="dcSet('${n.id}',2);dcTestClose()">❌ Marcar como ainda erro</button><button class="btn light" onclick="dcTestClose()">Fechar</button></div></div>`;
+ if(g.ok){
+  n.ok=Math.min(3,(n.ok||0)+1);const done=n.ok>=3;if(done){n.st=1;n.rl=0;n.rv=addDays(today(),1)}save();
+  res.innerHTML=done
+   ?`<div class="metric"><b>🎉 Você decorou! 3 acertos seguidos: o post-it ficou como decorado.</b>${kw}${orig}<p class="muted">Ele volta amanhã para uma revisão rápida (basta acertar 1 vez).</p><button class="btn" onclick="dcTestClose()">Fechar</button></div>`
+   :`<div class="metric"><b>✅ Acertou! Seguidos: ${n.ok}/3</b>${kw}${orig}<p class="muted">Faltam ${3-n.ok} acerto(s) seguido(s). Um erro zera o contador.</p><div class="actions"><button class="btn" onclick="dcTestOpen('${n.id}',false)">🔁 Testar de novo agora</button><button class="btn light" onclick="dcTestClose()">Fechar (continuo depois)</button></div></div>`;
+ }else{
+  n.ok=0;save();
+  res.innerHTML=`<div class="metric"><b>❌ Não foi dessa vez. O contador voltou para 0/3.</b>${kw}${orig}<div class="actions" style="margin-top:10px">${again}<button class="btn light" onclick="dcTestClose()">Fechar</button></div></div>`;
+ }
 }
 function lrnExit(){learnState=null;render()}
 ['appVersion','appVersionLogin'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='Versão do sistema: '+APP_VERSION});
