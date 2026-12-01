@@ -360,7 +360,7 @@ document.addEventListener('DOMContentLoaded',updateAuthUI);
  <div class="actions" style="justify-content:space-between;align-items:center"><b id="dcTestTitle">✍️ Escreva de memória</b><button type="button" class="btn light" onclick="dcTestClose()">✖</button></div>
  <div class="dc-from" id="dcTestFrom" style="margin-top:8px"></div>
  <div id="dcTestHead" class="metric" style="margin:8px 0;display:none"><span class="muted">Conceito (primeira linha do post-it)</span><strong id="dcTestHeadTxt" style="font-size:18px;font-weight:600;white-space:pre-wrap;word-break:break-word"></strong></div>
- <div id="dcTestChoice" style="display:none;margin-top:14px"><p>Como você quer estudar este post-it?</p><div class="actions"><button type="button" class="btn" onclick="dcPrepStart()">🪜 Soltando — começar com lacunas</button><button type="button" class="btn light" onclick="dcDirectStart()">⚡ Já domino — ir direto aos 3 acertos</button></div><p class="muted">A preparação gradual não conta nos 3 acertos oficiais.</p></div>
+ <div id="dcTestChoice" style="display:none;margin-top:14px"><p>Como você quer estudar este post-it?</p><div class="actions"><button type="button" class="btn" onclick="dcPrepStart()">🪜 Soletrando — começar com lacunas</button><button type="button" class="btn light" onclick="dcDirectStart()">⚡ Já domino — ir direto aos 3 acertos</button></div><p class="muted">A preparação gradual não conta nos 3 acertos oficiais.</p></div>
  <div id="dcPrepView" style="display:none"><p class="muted" id="dcPrepHint"></p><div id="dcPrepText" class="dc-orig" style="white-space:pre-wrap"></div><textarea id="dcPrepAns" placeholder="Complete as lacunas ou escreva o texto que falta..." style="min-height:120px" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();dcPrepCheck()}if(event.key==='Escape')dcTestClose()"></textarea><div class="actions" style="margin-top:10px"><button type="button" class="btn" id="dcPrepBtn" onclick="dcPrepCheck()">Conferir etapa</button></div></div>
  <p class="muted" id="dcTestHint" style="margin:6px 0 10px"></p>
  <textarea id="dcTestAns" placeholder="Escreva aqui o que vem depois..." style="min-height:140px" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();dcTestCheck()}if(event.key==='Escape')dcTestClose()"></textarea>
@@ -2259,7 +2259,7 @@ function dcPrepRender(){
  const selected=new Set(dcPrepTargets.map(k=>k.st));if(dcPrepStage===4)(String(dcTestBody).match(/[\p{L}\p{N}]+/gu)||[]).forEach(w=>selected.add(dcTok(w)));
  document.getElementById('dcPrepBtn').disabled=false;let seen=new Set();
  const masked=dcTestBody.replace(/[\p{L}\p{N}]+/gu,w=>{const st=dcTok(w);if(selected.has(st)){seen.add(st);return '▁'.repeat(Math.max(4,Math.min(10,w.length)))}return w});
- dcHideTestAreas();document.getElementById('dcTestTitle').textContent='🪜 Soltando — etapa '+dcPrepStage+'/4';
+ dcHideTestAreas();document.getElementById('dcTestTitle').textContent='🪜 Soletrando — etapa '+dcPrepStage+'/4';
  document.getElementById('dcTestHint').style.display='none';document.getElementById('dcTestAns').style.display='none';document.getElementById('dcTestBtn').style.display='none';
  document.getElementById('dcPrepView').style.display='';document.getElementById('dcPrepHint').textContent=['','Etapa 1: complete algumas lacunas.','Etapa 2: mais palavras foram escondidas.','Etapa 3: restam poucas pistas.','Etapa 4: texto totalmente oculto — escreva tudo de memória.'][dcPrepStage];
  document.getElementById('dcPrepText').textContent=masked;const a=document.getElementById('dcPrepAns');a.style.display='';a.value='';a.readOnly=false;
@@ -2268,9 +2268,14 @@ function dcPrepRender(){
 function dcPrepCheck(){
  const a=document.getElementById('dcPrepAns'),ans=a.value.trim();if(!ans){toast('Preencha as lacunas primeiro.',true);return}
  const keys=dcPrepTargets,words=(ans.match(/[\p{L}\p{N}]+/gu)||[]).map(dcTok),hit=keys.map(k=>words.includes(k.st)),n=hit.filter(Boolean).length,nums=keys.some((k,i)=>k.num&&!hit[i]);
- const full=dcPrepStage===4?dcGrade(ans,dcTestBody):null,ok=dcPrepStage===4?full.ok:(n>=lrnNeed(keys.length)&&!nums);
+ // No Soletrando, cada etapa exige 100%: todas as palavras-alvo e, na etapa final,
+ // a sequência completa de palavras do texto (sem exigir pontuação ou caixa idênticas).
+ const originalWords=(String(dcTestBody||'').match(/[\p{L}\p{N}]+/gu)||[]).map(lrnNormWord);
+ const answerWords=(String(ans||'').match(/[\p{L}\p{N}]+/gu)||[]).map(lrnNormWord);
+ const exactFull=originalWords.length===answerWords.length&&originalWords.every((w,i)=>w===answerWords[i]);
+ const full=dcPrepStage===4?dcGrade(ans,dcTestBody):null,ok=dcPrepStage===4?exactFull:(n===keys.length&&!nums);
  a.readOnly=true;document.getElementById('dcPrepBtn').disabled=true;
- const detail=dcPrepStage===4?'<p class="muted">Você citou '+full.n+' de '+full.keys.length+' conceitos; sequência '+Math.round((full.order||0)*100)+'%.'+(full.numMiss?' • faltou um número obrigatório':'')+'</p>':'<p class="muted">Você completou '+n+' de '+keys.length+' palavras-alvo'+(nums?' • faltou um número obrigatório':'')+'.</p>';
+ const detail=dcPrepStage===4?'<p class="muted">Critério do Soletrando: 100% do texto, com todas as palavras na sequência correta. Resultado: '+(exactFull?'100%':'não atingiu 100%')+'.</p>':'<p class="muted">Critério do Soletrando: 100% das palavras-alvo. Você completou '+n+' de '+keys.length+' ('+Math.round((n/Math.max(1,keys.length))*100)+'%)'+(nums?' • faltou um número obrigatório':'')+'.</p>';
  if(!ok){
   const missing=keys.filter((k,i)=>!hit[i]);
   const missingHtml=missing.length?'<p><b>Palavras que faltaram:</b> '+missing.map(k=>'<span style="display:inline-block;background:#fee2e2;color:#991b1b;border-radius:5px;padding:2px 6px;margin:2px">'+esc(k.o)+'</span>').join(' ')+'</p>':'';
