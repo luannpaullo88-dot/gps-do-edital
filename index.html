@@ -264,6 +264,9 @@ details.sum-disc>summary::-webkit-details-marker{display:none}details.sum-disc[o
 .dc-test-box{background:var(--card);color:var(--text);border-radius:16px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .dc-orig{background:#fff59d;color:#2b2b2b;border-radius:8px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;word-break:break-word;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive}
 .fire-flash{outline:3px solid #ff6d00;outline-offset:3px;border-radius:6px;background:#ffe0b2}
+.dc-cloze{background:#fff59d;color:#2b2b2b;border-radius:10px;padding:14px;line-height:2.2;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.dc-blank{width:8ch;padding:1px 6px;border:0;border-bottom:2px solid #2563eb;background:rgba(255,255,255,.85);color:#222;font:inherit;border-radius:4px;text-align:center}
+.dc-blank.ok{background:#c8e6c9;border-color:#2e7d32}.dc-blank.bad{background:#ffcdd2;border-color:#c62828}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -361,8 +364,9 @@ document.addEventListener('DOMContentLoaded',updateAuthUI);
  <div class="dc-from" id="dcTestFrom" style="margin-top:8px"></div>
  <div id="dcTestHead" class="metric" style="margin:8px 0;display:none"><span class="muted">Conceito (primeira linha do post-it)</span><strong id="dcTestHeadTxt" style="font-size:18px;font-weight:600;white-space:pre-wrap;word-break:break-word"></strong></div>
  <p class="muted" id="dcTestHint" style="margin:6px 0 10px"></p>
- <textarea id="dcTestAns" placeholder="Escreva aqui o que vem depois..." style="min-height:140px" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();dcTestCheck()}if(event.key==='Escape')dcTestClose()"></textarea>
- <div class="actions" style="margin-top:10px"><button type="button" class="btn" id="dcTestBtn" onclick="dcTestCheck()">Conferir (Ctrl+Enter)</button></div>
+ <div id="dcCloze" class="dc-cloze" style="display:none"></div>
+ <textarea id="dcTestAns" placeholder="Escreva aqui o que vem depois..." style="min-height:140px" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();dcDoCheck()}if(event.key==='Escape')dcTestClose()"></textarea>
+ <div class="actions" style="margin-top:10px"><button type="button" class="btn" id="dcTestBtn" onclick="dcDoCheck()">Conferir (Ctrl+Enter)</button> <button type="button" class="btn light" id="dcTestTrainBtn" onclick="dcTrainStart(dcTestId)" title="Opcional: complete lacunas e vá soltando aos poucos antes do teste valendo">🧩 Treinar antes (soltando)</button></div>
  <div id="dcTestRes" style="margin-top:12px"></div>
 </div></div>
 <div id="sumModal" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
@@ -537,7 +541,7 @@ Raciocínio Lógico — Proposições"></textarea>
 
 <div class="section card" data-tab="decorar">
 <h2>🗒️ Decorar</h2>
-<p class="muted">Seu mural de post-its: escreva o que precisa <b>decorar</b> (prazos, números, artigos, macetes, siglas) sem limite de tamanho. Para marcar um post-it como <b>decorado</b>, clique em <b>✍️ Testar</b> e escreva de memória (só as palavras-chave e os números). Você precisa <b>acertar 3 vezes seguidas</b> (um erro zera o contador). No dia seguinte ele volta para uma revisão rápida, em que basta <b>acertar 1 vez</b>. Marque ❌ se ainda erra e fixe 📌 os mais importantes no topo.</p>
+<p class="muted">Seu mural de post-its: escreva o que precisa <b>decorar</b> (prazos, números, artigos, macetes, siglas) sem limite de tamanho. Para marcar um post-it como <b>decorado</b>, clique em <b>✍️ Testar</b> e escreva de memória (só as palavras-chave e os números). Se o post-it tem muito conteúdo, use o <b>🧩 Treinar</b> (opcional): você completa lacunas e vai soltando aos poucos, até escrever sem nada. Depois vale o teste: <b>3 acertos seguidos</b> (um erro zera o contador). No dia seguinte ele volta para uma revisão rápida, em que basta <b>acertar 1 vez</b>. Marque ❌ se ainda erra e fixe 📌 os mais importantes no topo.</p>
 <div class="row"><div class="field"><label class="small">Assunto do edital</label><select id="dcSubject"></select></div></div>
 <textarea id="dcBulk" style="margin-top:10px;min-height:120px" placeholder="Escreva o post-it aqui.&#10;Enter uma vez continua no mesmo post-it.&#10;&#10;Aperte Enter duas vezes (linha em branco) para começar outro post-it:&#10;&#10;Prazo do recurso: 5 dias&#10;&#10;Peculato: art. 312 do CP"></textarea>
 <p class="muted small" style="margin:6px 0 0">💡 <b>Enter</b> = nova linha no mesmo post-it • <b>Enter duas vezes</b> (linha em branco) = novo post-it.</p>
@@ -695,7 +699,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.08-o'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.08-p'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -811,7 +815,7 @@ function normalizeStudyData(value){
  (Array.isArray(x.notes)?x.notes:[]).slice(0,3000).forEach(r=>{
   if(!r||typeof r!=='object')return;const sid=String(r.sid||'');if(!valid.has(sid))return;
   const tx=String(r.t??'').trim().slice(0,100000);if(!tx)return;
-  out.notes.push({id:cleanId(r.id)||newId(),sid,t:tx,c:Math.min(7,num(r.c)),rot:Math.max(-4,Math.min(4,Number(r.rot)||0)),st:[0,1,2].includes(Number(r.st))?Number(r.st):0,pin:!!r.pin,o:Number.isFinite(Number(r.o))?Number(r.o):0,ok:Number(r.st)===1?3:Math.min(3,num(r.ok)),rv:Number(r.st)===1?(vd(r.rv)||today()):'',rl:Math.min(5,num(r.rl))});
+  out.notes.push({id:cleanId(r.id)||newId(),sid,t:tx,c:Math.min(7,num(r.c)),rot:Math.max(-4,Math.min(4,Number(r.rot)||0)),st:[0,1,2].includes(Number(r.st))?Number(r.st):0,pin:!!r.pin,o:Number.isFinite(Number(r.o))?Number(r.o):0,ok:Number(r.st)===1?3:Math.min(3,num(r.ok)),rv:Number(r.st)===1?(vd(r.rv)||today()):'',rl:Math.min(5,num(r.rl)),tl:Math.min(4,num(r.tl))});
  });
  const dd=(x.dcDaily&&typeof x.dcDaily==='object')?x.dcDaily:{};
  out.dcDaily={date:vd(dd.date),ids:(Array.isArray(dd.ids)?dd.ids:[]).map(cleanId).filter(Boolean).slice(0,50)};
@@ -1698,11 +1702,11 @@ function dcAdd(){
  const parts=raw.replace(/^[ \t]*---[ \t]*$/gm,'').split(/\n[ \t]*\n/).map(x=>x.trim()).filter(Boolean);
  if(data.notes.length+parts.length>3000){alert('Limite de 3000 post-its por edital.');return}
  let o=data.notes.filter(n=>n.sid===sid).reduce((m,n)=>Math.max(m,n.o),-10)+10;
- parts.forEach(t=>{data.notes.push({id:newId(),sid,t:t.slice(0,100000),c:Math.floor(Math.random()*DC_COLORS.length),rot:Math.round((Math.random()*6-3)*10)/10,st:0,pin:false,o:o,ok:0,rv:'',rl:0});o+=10});
+ parts.forEach(t=>{data.notes.push({id:newId(),sid,t:t.slice(0,100000),c:Math.floor(Math.random()*DC_COLORS.length),rot:Math.round((Math.random()*6-3)*10)/10,st:0,pin:false,o:o,ok:0,rv:'',rl:0,tl:0});o+=10});
  box.value='';dcScope=sid;dcStatus='';dcClosed.delete(byId(sid).discipline);save();toast('🗒️ '+parts.length+' post-it(s) colado(s) no mural.');
 }
 function dcFind(id){return data.notes.find(n=>n.id===id)}
-function dcSet(id,v){const n=dcFind(id);if(!n)return;if(v===1&&n.st!==1){dcTestOpen(id);return}n.st=n.st===v?0:v;if(n.st!==0||v===1)n.ok=0;if(n.st!==1){n.rv='';n.rl=0}save()}
+function dcSet(id,v){const n=dcFind(id);if(!n)return;if(v===1&&n.st!==1){dcTestOpen(id);return}n.st=n.st===v?0:v;if(n.st!==0||v===1)n.ok=0;if(n.st!==1){n.rv='';n.rl=0;n.tl=0}save()}
 function dcPin(id){const n=dcFind(id);if(!n)return;n.pin=!n.pin;save()}
 function dcEdit(id){const n=dcFind(id);if(!n)return;dcEditing=id;dcDraft=n.t;renderDecorar();const b=document.getElementById('dcEditBox');if(b)b.focus()}
 function dcSaveEdit(id){const n=dcFind(id),v=dcDraft.trim();if(!n)return;if(!v){alert('O post-it não pode ficar vazio.');return}n.t=v.slice(0,100000);dcEditing=null;save()}
@@ -1736,7 +1740,7 @@ function dcNoteHtml(n,daily){
  const drag=(!daily&&!edit)?` draggable="true" ondragstart="dcDragStart(event,'${n.id}')" ondragover="dcDragOver(event,'${n.id}')" ondrop="dcDrop(event,'${n.id}')"`:'';
  const body=edit
   ?`<textarea class="dc-edit" id="dcEditBox" oninput="dcDraft=this.value">${esc(dcDraft)}</textarea><div class="dc-act"><button onclick="dcSaveEdit('${n.id}')">💾 Salvar</button><button onclick="dcCancel()">Cancelar</button></div>`
-  :`${daily&&sj?`<div class="dc-from">${esc(sj.topic)}</div>`:''}<div class="dc-text">${esc(n.t)}</div><div class="dc-act">${n.st===1?`<button class="on" onclick="dcSet('${n.id}',1)" title="Decorado. Clique para desmarcar">✅ Decorado</button>`:`<button onclick="dcTestOpen('${n.id}')" title="Escreva de memória. É preciso acertar 3 vezes para ficar decorado">✍️ Testar${n.ok?' '+n.ok+'/3':''}</button>`}<button class="${n.st===2?'on':''}" onclick="dcSet('${n.id}',2)" title="Ainda erro">❌</button><button class="${n.pin?'on':''}" onclick="dcPin('${n.id}')" title="Fixar no topo">📌</button><button onclick="dcGoResumo('${n.sid}')" title="Abrir o resumo deste assunto">${hasSummary(sj||{})?'📄 Resumo':'📄＋'}</button>${daily?'':`<button onclick="dcEdit('${n.id}')" title="Editar">✏️</button><button class="dc-mv" onclick="dcMove('${n.id}',-1)">◀</button><button class="dc-mv" onclick="dcMove('${n.id}',1)">▶</button>`}<button onclick="dcDel('${n.id}')" title="Excluir">🗑</button></div>`;
+  :`${daily&&sj?`<div class="dc-from">${esc(sj.topic)}</div>`:''}<div class="dc-text">${esc(n.t)}</div><div class="dc-act">${n.st===1?`<button class="on" onclick="dcSet('${n.id}',1)" title="Decorado. Clique para desmarcar">✅ Decorado</button>`:`<button onclick="dcTrainStart('${n.id}')" title="Treino opcional: complete lacunas e vá soltando aos poucos">🧩 Treinar${n.tl?' '+n.tl+'/4':''}</button><button onclick="dcTestOpen('${n.id}')" title="Escreva de memória. 3 acertos seguidos para ficar decorado">✍️ Testar${n.ok?' '+n.ok+'/3':''}</button>`}<button class="${n.st===2?'on':''}" onclick="dcSet('${n.id}',2)" title="Ainda erro">❌</button><button class="${n.pin?'on':''}" onclick="dcPin('${n.id}')" title="Fixar no topo">📌</button><button onclick="dcGoResumo('${n.sid}')" title="Abrir o resumo deste assunto">${hasSummary(sj||{})?'📄 Resumo':'📄＋'}</button>${daily?'':`<button onclick="dcEdit('${n.id}')" title="Editar">✏️</button><button class="dc-mv" onclick="dcMove('${n.id}',-1)">◀</button><button class="dc-mv" onclick="dcMove('${n.id}',1)">▶</button>`}<button onclick="dcDel('${n.id}')" title="Excluir">🗑</button></div>`;
  return `<div class="dc-note s${n.st}${n.pin?' pin':''}" style="--nc:${DC_COLORS[n.c%DC_COLORS.length]};--rot:${n.rot}deg"${drag}>${body}</div>`;
 }
 function renderDecorar(){
@@ -2213,7 +2217,7 @@ function dcReviewEnd(){
  document.getElementById('dcTestTitle').textContent='🔁 Revisão concluída';
  ['dcTestHead'].forEach(i=>{document.getElementById(i).style.display='none'});
  document.getElementById('dcTestHint').innerHTML='';document.getElementById('dcTestFrom').textContent='';
- document.getElementById('dcTestAns').style.display='none';document.getElementById('dcTestBtn').style.display='none';
+ document.getElementById('dcTestAns').style.display='none';document.getElementById('dcTestBtn').style.display='none';document.getElementById('dcTestTrainBtn').style.display='none';document.getElementById('dcCloze').style.display='none';
  document.getElementById('dcTestRes').innerHTML='<div class="metric"><b>🎉 Revisão concluída!</b><p class="muted">Os post-its revisados voltam em intervalos cada vez maiores (1, 3, 7, 15 e 30 dias).</p><button class="btn" onclick="dcTestClose()">Fechar</button></div>';
  document.getElementById('dcTest').classList.add('open');
 }
@@ -2230,13 +2234,14 @@ function dcTestOpen(id,review){
  document.getElementById('dcTestHint').innerHTML=(sp.head?'Aparece só a <b>primeira linha</b> (o conceito). Escreva <b>o que vem depois</b>, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual).':'O post-it está <b>escondido</b>. Escreva o que você lembra, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual).')+(review?'<br><b>Basta acertar 1 vez</b> para ele continuar decorado.':'<br>Acerte <b>3 vezes seguidas</b> para ficar ✅ decorado (um erro zera o contador). <b>Acertos seguidos: '+(n.ok||0)+'/3</b>');
  const a=document.getElementById('dcTestAns');a.style.display='';a.value='';a.readOnly=false;
  document.getElementById('dcTestRes').innerHTML='';document.getElementById('dcTestBtn').style.display='';
+ document.getElementById('dcTestTrainBtn').style.display=review?'none':'';document.getElementById('dcCloze').style.display='none';dcTrain=null;
  document.getElementById('dcTest').classList.add('open');setTimeout(()=>a.focus(),60);
 }
-function dcTestClose(){document.getElementById('dcTest').classList.remove('open');dcTestId=null;dcRev=null}
+function dcTestClose(){document.getElementById('dcTest').classList.remove('open');dcTestId=null;dcRev=null;dcTrain=null}
 function dcTestCheck(){
  const n=dcFind(dcTestId);if(!n)return;
  const a=document.getElementById('dcTestAns');if(!a.value.trim()){toast('Escreva o que você lembra primeiro.',true);return}
- const g=dcGrade(a.value,dcTestBody),rv=dcTestMode==='review',res=document.getElementById('dcTestRes');a.readOnly=true;document.getElementById('dcTestBtn').style.display='none';
+ const g=dcGrade(a.value,dcTestBody),rv=dcTestMode==='review',res=document.getElementById('dcTestRes');a.readOnly=true;document.getElementById('dcTestBtn').style.display='none';document.getElementById('dcTestTrainBtn').style.display='none';
  const kw=g.keys.length?`<p><b>Palavras-chave:</b> ${g.keys.map((k,i)=>(g.hit[i]?'✅ ':'❌ ')+esc(k.o)).join(' &nbsp; ')}</p><p class="muted">Você citou ${g.n} de ${g.keys.length} (mínimo ${g.need})${g.numMiss?'. Faltou algum número, e os números precisam estar certos.':'.'}</p>`:'';
  const orig=`<p><b>O post-it dizia:</b></p><div class="dc-orig">${esc(n.t)}</div>`,again=`<button class="btn" onclick="dcTestOpen('${n.id}',${rv})">🔁 Tentar de novo</button>`;
  if(rv){
@@ -2255,6 +2260,71 @@ function dcTestCheck(){
   n.ok=0;save();
   res.innerHTML=`<div class="metric"><b>❌ Não foi dessa vez. O contador voltou para 0/3.</b>${kw}${orig}<div class="actions" style="margin-top:10px">${again}<button class="btn light" onclick="dcTestClose()">Fechar</button></div></div>`;
  }
+}
+
+/* ===== DECORAR: treino "soltando" (lacunas que vão sumindo) ===== */
+let dcTrain=null;
+const DC_LV=['','30% das palavras-chave escondidas','60% das palavras-chave escondidas','todas as palavras-chave escondidas','sem nada: escreva de memória'];
+function dcDoCheck(){if(dcTestMode==='train')dcTrainCheck();else dcTestCheck()}
+function dcBlankOk(t,a){
+ const nt=lrnNormWord(String(t||'').trim()),na=lrnNormWord(a);
+ if(/\d/.test(na))return nt.replace(/\D/g,'')===na.replace(/\D/g,'')&&/\d/.test(nt);
+ return nt===na||(na.length>=6&&nt.length>=5&&lrnStem(nt)===lrnStem(na));
+}
+function dcMakeCloze(body,pct){
+ const parts=body.split(/([\p{L}\p{N}]+)/u),keys=new Set(dcKeys(body).map(k=>k.st)),cand=[];
+ parts.forEach((p,i)=>{if(i%2===1&&keys.has(dcTok(p)))cand.push(i)});
+ const k=pct>=1?cand.length:Math.min(cand.length,Math.max(1,Math.ceil(cand.length*pct)));
+ return{parts,pick:new Set(shuffle(cand).slice(0,k)),count:k};
+}
+function dcTrainStart(id){const n=dcFind(id);if(!n)return;dcTrainOpen(id,(n.tl||0)>=4?1:(n.tl||0)+1)}
+function dcTrainOpen(id,level){
+ const n=dcFind(id);if(!n)return;
+ const sp=dcSplit(n.t);dcTestId=id;dcTestMode='train';dcTestBody=sp.body;dcRev=null;
+ let cz=null;
+ if(level<4){cz=dcMakeCloze(sp.body,[0,0.3,0.6,1][level]);if(!cz.count){toast('Este post-it é curto para lacunas: indo direto para o nível sem nada.');level=4;cz=null}}
+ dcTrain={id,level,ans:[]};
+ const sj=byId(n.sid),box=document.getElementById('dcCloze'),a=document.getElementById('dcTestAns');
+ document.getElementById('dcTestTitle').textContent='🧩 Treino '+level+'/4';
+ document.getElementById('dcTestFrom').textContent=sj?sj.discipline+' — '+sj.topic:'';
+ document.getElementById('dcTestHead').style.display=sp.head?'':'none';document.getElementById('dcTestHeadTxt').textContent=sp.head;
+ document.getElementById('dcTestHint').innerHTML='<b>Nível '+level+'/4:</b> '+DC_LV[level]+'. Este treino é <b>opcional</b> e <b>não conta</b> para os 3 acertos.'+(level<4?'<br>Complete as lacunas (Enter passa para a próxima).':'<br>Escreva o post-it de memória, com as palavras-chave e os números.');
+ document.getElementById('dcTestRes').innerHTML='';document.getElementById('dcTestBtn').style.display='';document.getElementById('dcTestTrainBtn').style.display='none';
+ if(cz){
+  let k=-1;
+  box.innerHTML=cz.parts.map((p,i)=>{if(!cz.pick.has(i))return esc(p);dcTrain.ans.push(p);k++;return `<input class="dc-blank" autocomplete="off" spellcheck="false" style="width:${Math.max(4,p.length+2)}ch" onkeydown="dcClozeKey(event,${k})">`}).join('');
+  box.style.display='';a.style.display='none';
+  setTimeout(()=>{const f=document.querySelector('#dcCloze .dc-blank');if(f)f.focus()},60);
+ }else{box.style.display='none';a.style.display='';a.value='';a.readOnly=false;setTimeout(()=>a.focus(),60)}
+ document.getElementById('dcTest').classList.add('open');
+}
+function dcClozeKey(e,k){
+ if(e.key==='Escape'){dcTestClose();return}
+ if(e.key!=='Enter')return;e.preventDefault();
+ const els=document.querySelectorAll('#dcCloze .dc-blank');
+ if(k+1<els.length)els[k+1].focus();else dcTrainCheck();
+}
+function dcTrainCheck(){
+ const T=dcTrain;if(!T)return;const n=dcFind(T.id);if(!n)return;
+ const res=document.getElementById('dcTestRes'),btn=document.getElementById('dcTestBtn'),orig=`<p><b>O post-it dizia:</b></p><div class="dc-orig">${esc(n.t)}</div>`;
+ const back=T.level>1?`<button class="btn light" onclick="dcTrainOpen('${n.id}',${T.level-1})">⬇️ Voltar um nível</button>`:'',retry=`<button class="btn" onclick="dcTrainOpen('${n.id}',${T.level})">🔁 Tentar de novo</button>`;
+ let ok,kw='';
+ if(T.level===4){
+  const a=document.getElementById('dcTestAns');if(!a.value.trim()){toast('Escreva o que você lembra primeiro.',true);return}
+  const g=dcGrade(a.value,dcTestBody);a.readOnly=true;ok=g.ok;
+  kw=g.keys.length?`<p><b>Palavras-chave:</b> ${g.keys.map((k,i)=>(g.hit[i]?'✅ ':'❌ ')+esc(k.o)).join(' &nbsp; ')}</p><p class="muted">Você citou ${g.n} de ${g.keys.length} (mínimo ${g.need})${g.numMiss?'. Faltou algum número.':'.'}</p>`:'';
+ }else{
+  const els=[...document.querySelectorAll('#dcCloze .dc-blank')],oks=els.map((e,i)=>dcBlankOk(e.value,T.ans[i]));
+  els.forEach((e,i)=>{e.classList.add(oks[i]?'ok':'bad');e.readOnly=true});ok=oks.every(Boolean);
+  kw=`<p><b>Lacunas:</b> ${T.ans.map((x,i)=>(oks[i]?'✅ ':'❌ ')+esc(x)).join(' &nbsp; ')}</p>`;
+ }
+ btn.style.display='none';
+ if(ok){
+  n.tl=Math.max(n.tl||0,T.level);save();
+  res.innerHTML=T.level<4
+   ?`<div class="metric"><b>✅ Nível ${T.level}/4 concluído!</b>${kw}${orig}<p class="muted">Próximo: ${DC_LV[T.level+1]}.</p><div class="actions"><button class="btn" onclick="dcTrainOpen('${n.id}',${T.level+1})">▶️ Nível ${T.level+1}</button><button class="btn light" onclick="dcTestClose()">Fechar (continuo depois)</button></div></div>`
+   :`<div class="metric"><b>🎓 Treino concluído!</b>${kw}${orig}<p class="muted">Agora vale: acerte 3 vezes seguidas para ficar decorado.</p><div class="actions"><button class="btn" onclick="dcTestOpen('${n.id}',false)">▶️ Começar o teste valendo</button><button class="btn light" onclick="dcTestClose()">Fechar</button></div></div>`;
+ }else res.innerHTML=`<div class="metric"><b>❌ Ainda não. Sem problema, é só treino.</b>${kw}${orig}<div class="actions" style="margin-top:10px">${retry}${back}<button class="btn light" onclick="dcTestClose()">Fechar</button></div></div>`;
 }
 function lrnExit(){learnState=null;render()}
 ['appVersion','appVersionLogin'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='Versão do sistema: '+APP_VERSION});
