@@ -2270,8 +2270,13 @@ function dcPrepCheck(){
  const keys=dcPrepTargets,words=(ans.match(/[\p{L}\p{N}]+/gu)||[]).map(dcTok),hit=keys.map(k=>words.includes(k.st)),n=hit.filter(Boolean).length,nums=keys.some((k,i)=>k.num&&!hit[i]);
  const full=dcPrepStage===4?dcGrade(ans,dcTestBody):null,ok=dcPrepStage===4?full.ok:(n>=lrnNeed(keys.length)&&!nums);
  a.readOnly=true;document.getElementById('dcPrepBtn').disabled=true;
- const detail=dcPrepStage===4?'<p class="muted">'+(full?'Você citou '+full.n+' de '+full.keys.length+' conceitos; sequência '+Math.round((full.order||0)*100)+'%.':'')+(full&&full.numMiss?' • faltou um número obrigatório':'')+'</p>':'<p class="muted">Você completou '+n+' de '+keys.length+' palavras-alvo'+(nums?' • faltou um número obrigatório':'')+'.</p>';
- if(!ok){document.getElementById('dcTestRes').innerHTML='<div class="metric"><b>Quase! Vamos tentar esta etapa novamente.</b>'+detail+'<button class="btn" onclick="dcPrepRender()">Tentar novamente</button></div>';return}
+ const detail=dcPrepStage===4?'<p class="muted">Você citou '+full.n+' de '+full.keys.length+' conceitos; sequência '+Math.round((full.order||0)*100)+'%.'+(full.numMiss?' • faltou um número obrigatório':'')+'</p>':'<p class="muted">Você completou '+n+' de '+keys.length+' palavras-alvo'+(nums?' • faltou um número obrigatório':'')+'.</p>';
+ if(!ok){
+  const missing=keys.filter((k,i)=>!hit[i]);
+  const missingHtml=missing.length?'<p><b>Palavras que faltaram:</b> '+missing.map(k=>'<span style="display:inline-block;background:#fee2e2;color:#991b1b;border-radius:5px;padding:2px 6px;margin:2px">'+esc(k.o)+'</span>').join(' ')+'</p>':'';
+  const correctHtml='<p><b>Resposta correta para conferir:</b></p><div class="dc-orig" style="white-space:pre-wrap">'+esc(dcTestBody)+'</div>';
+  document.getElementById('dcTestRes').innerHTML='<div class="metric"><b>Quase! Vamos tentar esta etapa novamente.</b>'+detail+missingHtml+correctHtml+'<button class="btn" onclick="dcPrepRender()">Tentar novamente</button></div>';return
+ }
  if(dcPrepStage<4){document.getElementById('dcTestRes').innerHTML='<div class="metric"><b>✅ Etapa concluída!</b>'+detail+'<button class="btn" onclick="dcPrepStage++;dcPrepRender()">Avançar para etapa '+(dcPrepStage+1)+'</button></div>'}
  else{document.getElementById('dcTestRes').innerHTML='<div class="metric"><b>🎉 Você conseguiu escrever sem pistas!</b>'+detail+'<p class="muted">A preparação terminou. Agora começam os 3 acertos oficiais.</p><button class="btn" onclick="dcStartOfficial(false)">Começar os 3 acertos valendo</button></div>'}
 }
