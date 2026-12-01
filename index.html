@@ -360,8 +360,6 @@ document.addEventListener('DOMContentLoaded',updateAuthUI);
  <div class="actions" style="justify-content:space-between;align-items:center"><b id="dcTestTitle">✍️ Escreva de memória</b><button type="button" class="btn light" onclick="dcTestClose()">✖</button></div>
  <div class="dc-from" id="dcTestFrom" style="margin-top:8px"></div>
  <div id="dcTestHead" class="metric" style="margin:8px 0;display:none"><span class="muted">Conceito (primeira linha do post-it)</span><strong id="dcTestHeadTxt" style="font-size:18px;font-weight:600;white-space:pre-wrap;word-break:break-word"></strong></div>
- <div id="dcTestChoice" style="display:none;margin-top:14px"><p>Como você quer estudar este post-it?</p><div class="actions"><button type="button" class="btn" onclick="dcPrepStart()">🪜 Soletrando — começar com lacunas</button><button type="button" class="btn light" onclick="dcDirectStart()">⚡ Já domino — ir direto aos 3 acertos</button></div><p class="muted">A preparação gradual não conta nos 3 acertos oficiais.</p></div>
- <div id="dcPrepView" style="display:none"><p class="muted" id="dcPrepHint"></p><div id="dcPrepText" class="dc-orig" style="white-space:pre-wrap"></div><textarea id="dcPrepAns" placeholder="Complete as lacunas ou escreva o texto que falta..." style="min-height:120px" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();dcPrepCheck()}if(event.key==='Escape')dcTestClose()"></textarea><div class="actions" style="margin-top:10px"><button type="button" class="btn" id="dcPrepBtn" onclick="dcPrepCheck()">Conferir etapa</button></div></div>
  <p class="muted" id="dcTestHint" style="margin:6px 0 10px"></p>
  <textarea id="dcTestAns" placeholder="Escreva aqui o que vem depois..." style="min-height:140px" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();dcTestCheck()}if(event.key==='Escape')dcTestClose()"></textarea>
  <div class="actions" style="margin-top:10px"><button type="button" class="btn" id="dcTestBtn" onclick="dcTestCheck()">Conferir (Ctrl+Enter)</button></div>
@@ -2190,16 +2188,11 @@ function dcKeys(t){
 }
 function dcGrade(ans,t){
  const keys=dcKeys(t);
- if(!keys.length)return{ok:lrnNorm(ans)===lrnNorm(t),keys:[],hit:[],need:0,n:0,numMiss:false,order:1,semantic:true};
- const words=(String(ans||'').match(/[\p{L}\p{N}]+/gu)||[]).map(dcTok),have=new Set(words),hit=keys.map(k=>have.has(k.st));
+ if(!keys.length)return{ok:lrnNorm(ans)===lrnNorm(t),keys:[],hit:[],need:0,n:0,numMiss:false};
+ const have=new Set((String(ans||'').match(/[\p{L}\p{N}]+/gu)||[]).map(dcTok)),hit=keys.map(k=>have.has(k.st));
  const n=hit.filter(Boolean).length,need=lrnNeed(keys.length),numMiss=keys.some((k,i)=>k.num&&!hit[i]);
- // Além da presença, verifica se uma parte razoável dos conceitos aparece na sequência do original.
- let cursor=0,ordered=0;
- keys.forEach(k=>{const ix=words.indexOf(k.st,cursor);if(ix>=0){ordered++;cursor=ix+1}});
- const order=ordered/keys.length,semantic=order>=0.35;
- return{ok:n>=need&&!numMiss&&semantic,keys,hit,need,n,numMiss,order,semantic};
+ return{ok:n>=need&&!numMiss,keys,hit,need,n,numMiss};
 }
-
 let dcTestMode='test',dcRev=null;
 const DC_INT=[1,3,7,15,30];
 function dcDue(){const t=today();return data.notes.filter(n=>n.st===1&&n.rv&&n.rv<=t)}
@@ -2228,70 +2221,23 @@ function dcMaybePrompt(){
  try{const t=today();if(localStorage.getItem('gps_dc_prompt')===t||!dcDue().length)return;localStorage.setItem('gps_dc_prompt',t);setTimeout(dcReviewStart,300)}catch(e){}
 }
 window._gpsTabHook=id=>{if(id==='gps-tab-decorar')dcMaybePrompt()};
-let dcPrepStage=0,dcPrepTargets=[];
-function dcHideTestAreas(){
- ['dcTestChoice','dcPrepView'].forEach(id=>document.getElementById(id).style.display='none');
- document.getElementById('dcTestHint').style.display='';document.getElementById('dcTestAns').style.display='';document.getElementById('dcTestBtn').style.display='';
-}
 function dcTestOpen(id,review){
- const n=dcFind(id);if(!n)return;dcTestId=id;dcTestMode=review?'review':'test';const sj=byId(n.sid),sp=dcSplit(n.t);dcTestBody=sp.body;dcPrepStage=0;dcPrepTargets=[];
- document.getElementById('dcTestTitle').textContent=review?'🔁 Revisão'+(dcRev?' ('+(dcRev.i+1)+'/'+dcRev.queue.length+')':''):'🧠 Preparar memorização';
- document.getElementById('dcTestFrom').textContent=sj?sj.discipline+' — '+sj.topic:'';
- document.getElementById('dcTestHead').style.display=sp.head?'':'none';document.getElementById('dcTestHeadTxt').textContent=sp.head;
- const a=document.getElementById('dcTestAns');a.value='';a.readOnly=false;document.getElementById('dcTestRes').innerHTML='';
- if(!review){dcHideTestAreas();document.getElementById('dcTestChoice').style.display='';document.getElementById('dcTestTitle').textContent='🧠 Como quer começar?';}
- else{dcStartOfficial(true)}
- document.getElementById('dcTest').classList.add('open');
-}
-function dcDirectStart(){dcStartOfficial(false)}
-function dcStartOfficial(review){
- const n=dcFind(dcTestId);if(!n)return;dcHideTestAreas();dcTestMode=review?'review':'test';
+ const n=dcFind(id);if(!n)return;dcTestId=id;dcTestMode=review?'review':'test';const sj=byId(n.sid);
  document.getElementById('dcTestTitle').textContent=review?'🔁 Revisão'+(dcRev?' ('+(dcRev.i+1)+'/'+dcRev.queue.length+')':''):'✍️ Escreva de memória';
- const sp=dcSplit(n.t);document.getElementById('dcTestHead').style.display=sp.head?'':'none';document.getElementById('dcTestHeadTxt').textContent=sp.head;
- document.getElementById('dcTestHint').innerHTML=(sp.head?'Aparece só a <b>primeira linha</b> (o conceito). Escreva <b>o que vem depois</b>.':'O post-it está <b>escondido</b>. Escreva o que você lembra.')+(review?'<br><b>Basta acertar 1 vez</b> para ele continuar decorado.':'<br>Acerte <b>3 vezes seguidas</b> para ficar ✅ decorado. <b>Acertos oficiais: '+(n.ok||0)+'/3</b>');
- const a=document.getElementById('dcTestAns');a.style.display='';a.value='';a.readOnly=false;document.getElementById('dcTestBtn').style.display='';document.getElementById('dcTestRes').innerHTML='';setTimeout(()=>a.focus(),60);
+ document.getElementById('dcTestFrom').textContent=sj?sj.discipline+' — '+sj.topic:'';
+ const sp=dcSplit(n.t);dcTestBody=sp.body;
+ document.getElementById('dcTestHead').style.display=sp.head?'':'none';document.getElementById('dcTestHeadTxt').textContent=sp.head;
+ document.getElementById('dcTestHint').innerHTML=(sp.head?'Aparece só a <b>primeira linha</b> (o conceito). Escreva <b>o que vem depois</b>, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual).':'O post-it está <b>escondido</b>. Escreva o que você lembra, citando as <b>palavras-chave</b> e os <b>números</b> (não precisa ser igual).')+(review?'<br><b>Basta acertar 1 vez</b> para ele continuar decorado.':'<br>Acerte <b>3 vezes seguidas</b> para ficar ✅ decorado (um erro zera o contador). <b>Acertos seguidos: '+(n.ok||0)+'/3</b>');
+ const a=document.getElementById('dcTestAns');a.style.display='';a.value='';a.readOnly=false;
+ document.getElementById('dcTestRes').innerHTML='';document.getElementById('dcTestBtn').style.display='';
+ document.getElementById('dcTest').classList.add('open');setTimeout(()=>a.focus(),60);
 }
-function dcPrepStart(){
- const sp=dcSplit(dcFind(dcTestId).t);dcTestBody=sp.body;dcPrepStage=1;dcPrepRender();
-}
-function dcPrepRender(){
- const levels=[0.20,0.45,0.70,1],keys=dcKeys(dcTestBody);dcPrepTargets=keys.slice(0,Math.max(1,Math.ceil(keys.length*levels[dcPrepStage-1])));
- const selected=new Set(dcPrepTargets.map(k=>k.st));if(dcPrepStage===4)(String(dcTestBody).match(/[\p{L}\p{N}]+/gu)||[]).forEach(w=>selected.add(dcTok(w)));
- document.getElementById('dcPrepBtn').disabled=false;let seen=new Set();
- const masked=dcTestBody.replace(/[\p{L}\p{N}]+/gu,w=>{const st=dcTok(w);if(selected.has(st)){seen.add(st);return '▁'.repeat(Math.max(4,Math.min(10,w.length)))}return w});
- dcHideTestAreas();document.getElementById('dcTestTitle').textContent='🪜 Soletrando — etapa '+dcPrepStage+'/4';
- document.getElementById('dcTestHint').style.display='none';document.getElementById('dcTestAns').style.display='none';document.getElementById('dcTestBtn').style.display='none';
- document.getElementById('dcPrepView').style.display='';document.getElementById('dcPrepHint').textContent=['','Etapa 1: complete algumas lacunas.','Etapa 2: mais palavras foram escondidas.','Etapa 3: restam poucas pistas.','Etapa 4: texto totalmente oculto — escreva tudo de memória.'][dcPrepStage];
- document.getElementById('dcPrepText').textContent=masked;const a=document.getElementById('dcPrepAns');a.style.display='';a.value='';a.readOnly=false;
- document.getElementById('dcPrepBtn').textContent=dcPrepStage===4?'Conferir texto completo':'Conferir e avançar';document.getElementById('dcTestRes').innerHTML='';setTimeout(()=>a.focus(),50);
-}
-function dcPrepCheck(){
- const a=document.getElementById('dcPrepAns'),ans=a.value.trim();if(!ans){toast('Preencha as lacunas primeiro.',true);return}
- const keys=dcPrepTargets,words=(ans.match(/[\p{L}\p{N}]+/gu)||[]).map(dcTok),hit=keys.map(k=>words.includes(k.st)),n=hit.filter(Boolean).length,nums=keys.some((k,i)=>k.num&&!hit[i]);
- // No Soletrando, cada etapa exige 100%: todas as palavras-alvo e, na etapa final,
- // a sequência completa de palavras do texto (sem exigir pontuação ou caixa idênticas).
- const originalWords=(String(dcTestBody||'').match(/[\p{L}\p{N}]+/gu)||[]).map(lrnNormWord);
- const answerWords=(String(ans||'').match(/[\p{L}\p{N}]+/gu)||[]).map(lrnNormWord);
- const exactFull=originalWords.length===answerWords.length&&originalWords.every((w,i)=>w===answerWords[i]);
- const full=dcPrepStage===4?dcGrade(ans,dcTestBody):null,ok=dcPrepStage===4?exactFull:(n===keys.length&&!nums);
- a.readOnly=true;document.getElementById('dcPrepBtn').disabled=true;
- const detail=dcPrepStage===4?'<p class="muted">Critério do Soletrando: 100% do texto, com todas as palavras na sequência correta. Resultado: '+(exactFull?'100%':'não atingiu 100%')+'.</p>':'<p class="muted">Critério do Soletrando: 100% das palavras-alvo. Você completou '+n+' de '+keys.length+' ('+Math.round((n/Math.max(1,keys.length))*100)+'%)'+(nums?' • faltou um número obrigatório':'')+'.</p>';
- if(!ok){
-  const missing=keys.filter((k,i)=>!hit[i]);
-  const missingHtml=missing.length?'<p><b>Palavras que faltaram:</b> '+missing.map(k=>'<span style="display:inline-block;background:#fee2e2;color:#991b1b;border-radius:5px;padding:2px 6px;margin:2px">'+esc(k.o)+'</span>').join(' ')+'</p>':'';
-  const correctHtml='<p><b>Resposta correta para conferir:</b></p><div class="dc-orig" style="white-space:pre-wrap">'+esc(dcTestBody)+'</div>';
-  document.getElementById('dcTestRes').innerHTML='<div class="metric"><b>Quase! Vamos tentar esta etapa novamente.</b>'+detail+missingHtml+correctHtml+'<button class="btn" onclick="dcPrepRender()">Tentar novamente</button></div>';return
- }
- if(dcPrepStage<4){document.getElementById('dcTestRes').innerHTML='<div class="metric"><b>✅ Etapa concluída!</b>'+detail+'<button class="btn" onclick="dcPrepStage++;dcPrepRender()">Avançar para etapa '+(dcPrepStage+1)+'</button></div>'}
- else{document.getElementById('dcTestRes').innerHTML='<div class="metric"><b>🎉 Você conseguiu escrever sem pistas!</b>'+detail+'<p class="muted">A preparação terminou. Agora começam os 3 acertos oficiais.</p><button class="btn" onclick="dcStartOfficial(false)">Começar os 3 acertos valendo</button></div>'}
-}
-function dcTestClose(){document.getElementById('dcTest').classList.remove('open');dcTestId=null;dcRev=null;dcPrepStage=0}
-
+function dcTestClose(){document.getElementById('dcTest').classList.remove('open');dcTestId=null;dcRev=null}
 function dcTestCheck(){
  const n=dcFind(dcTestId);if(!n)return;
  const a=document.getElementById('dcTestAns');if(!a.value.trim()){toast('Escreva o que você lembra primeiro.',true);return}
  const g=dcGrade(a.value,dcTestBody),rv=dcTestMode==='review',res=document.getElementById('dcTestRes');a.readOnly=true;document.getElementById('dcTestBtn').style.display='none';
- const kw=g.keys.length?`<p><b>Conceitos-chave:</b> ${g.keys.map((k,i)=>(g.hit[i]?'✅ ':'❌ ')+esc(k.o)).join(' &nbsp; ')}</p><p class="muted">Você citou ${g.n} de ${g.keys.length} (mínimo ${g.need})${g.numMiss?'. Faltou algum número, e os números precisam estar certos.':'.'} Ordem dos conceitos: ${Math.round((g.order||0)*100)}%.</p>${!g.semantic?'<p class="muted">⚠️ Os termos apareceram fora da sequência esperada. Revise a relação entre as ideias e tente novamente.</p>':''}`:'';
+ const kw=g.keys.length?`<p><b>Palavras-chave:</b> ${g.keys.map((k,i)=>(g.hit[i]?'✅ ':'❌ ')+esc(k.o)).join(' &nbsp; ')}</p><p class="muted">Você citou ${g.n} de ${g.keys.length} (mínimo ${g.need})${g.numMiss?'. Faltou algum número, e os números precisam estar certos.':'.'}</p>`:'';
  const orig=`<p><b>O post-it dizia:</b></p><div class="dc-orig">${esc(n.t)}</div>`,again=`<button class="btn" onclick="dcTestOpen('${n.id}',${rv})">🔁 Tentar de novo</button>`;
  if(rv){
   if(g.ok){
