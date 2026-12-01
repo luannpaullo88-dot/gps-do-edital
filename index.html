@@ -267,6 +267,10 @@ details.sum-disc>summary::-webkit-details-marker{display:none}details.sum-disc[o
 .dc-cloze{background:#fff59d;color:#2b2b2b;border-radius:10px;padding:14px;line-height:2.2;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;white-space:pre-wrap;word-break:break-word;margin:6px 0}
 .dc-blank{width:8ch;padding:1px 6px;border:0;border-bottom:2px solid #2563eb;background:rgba(255,255,255,.85);color:#222;font:inherit;border-radius:4px;text-align:center}
 .dc-blank.ok{background:#c8e6c9;border-color:#2e7d32}.dc-blank.bad{background:#ffcdd2;border-color:#c62828}
+.dc-ghost{display:inline-block;height:1em;border-bottom:2px solid #8a7a4a;vertical-align:baseline;margin:0 3px}
+#learnQuiz{position:fixed;inset:0;z-index:185;background:#04070d;padding:18px 12px;overflow:auto}
+.lrn-card{background:var(--card);color:var(--text);max-width:760px;margin:0 auto;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+@media(max-width:600px){#learnQuiz{padding:8px}.lrn-card{padding:14px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -699,7 +703,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.08-p'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.08-q'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -2264,7 +2268,7 @@ function dcTestCheck(){
 
 /* ===== DECORAR: treino "soltando" (lacunas que vão sumindo) ===== */
 let dcTrain=null;
-const DC_LV=['','30% das palavras-chave escondidas','60% das palavras-chave escondidas','todas as palavras-chave escondidas','sem nada: escreva de memória'];
+const DC_LV=['','30% das palavras-chave escondidas','60% das palavras-chave escondidas','todas as palavras-chave escondidas','nenhuma palavra visível, só as lacunas'];
 function dcDoCheck(){if(dcTestMode==='train')dcTrainCheck();else dcTestCheck()}
 function dcBlankOk(t,a){
  const nt=lrnNormWord(String(t||'').trim()),na=lrnNormWord(a);
@@ -2288,14 +2292,18 @@ function dcTrainOpen(id,level){
  document.getElementById('dcTestTitle').textContent='🧩 Treino '+level+'/4';
  document.getElementById('dcTestFrom').textContent=sj?sj.discipline+' — '+sj.topic:'';
  document.getElementById('dcTestHead').style.display=sp.head?'':'none';document.getElementById('dcTestHeadTxt').textContent=sp.head;
- document.getElementById('dcTestHint').innerHTML='<b>Nível '+level+'/4:</b> '+DC_LV[level]+'. Este treino é <b>opcional</b> e <b>não conta</b> para os 3 acertos.'+(level<4?'<br>Complete as lacunas (Enter passa para a próxima).':'<br>Escreva o post-it de memória, com as palavras-chave e os números.');
+ document.getElementById('dcTestHint').innerHTML='<b>Nível '+level+'/4:</b> '+DC_LV[level]+'. Este treino é <b>opcional</b> e <b>não conta</b> para os 3 acertos.'+(level<4?'<br>Complete as lacunas (Enter passa para a próxima).':'<br>Nenhuma palavra aparece, só as lacunas (elas mostram quantas palavras o texto tem). Escreva de memória, com as palavras-chave e os números.');
  document.getElementById('dcTestRes').innerHTML='';document.getElementById('dcTestBtn').style.display='';document.getElementById('dcTestTrainBtn').style.display='none';
  if(cz){
   let k=-1;
   box.innerHTML=cz.parts.map((p,i)=>{if(!cz.pick.has(i))return esc(p);dcTrain.ans.push(p);k++;return `<input class="dc-blank" autocomplete="off" spellcheck="false" style="width:${Math.max(4,p.length+2)}ch" onkeydown="dcClozeKey(event,${k})">`}).join('');
   box.style.display='';a.style.display='none';
   setTimeout(()=>{const f=document.querySelector('#dcCloze .dc-blank');if(f)f.focus()},60);
- }else{box.style.display='none';a.style.display='';a.value='';a.readOnly=false;setTimeout(()=>a.focus(),60)}
+ }else{
+  const parts=sp.body.split(/([\p{L}\p{N}]+)/u),nw=(parts.length-1)/2;
+  box.innerHTML='<div style="font:12px/1.2 Arial;color:#6b5b2e;margin-bottom:8px">Este post-it tem <b>'+nw+' palavra(s)</b>:</div>'+parts.map((p,i)=>i%2===1?`<span class="dc-ghost" style="width:${Math.max(2,Math.min(p.length,14))}ch"></span>`:esc(p)).join('');
+  box.style.display='';a.style.display='';a.value='';a.readOnly=false;setTimeout(()=>a.focus(),60);
+ }
  document.getElementById('dcTest').classList.add('open');
 }
 function dcClozeKey(e,k){
@@ -2326,6 +2334,22 @@ function dcTrainCheck(){
    :`<div class="metric"><b>🎓 Treino concluído!</b>${kw}${orig}<p class="muted">Agora vale: acerte 3 vezes seguidas para ficar decorado.</p><div class="actions"><button class="btn" onclick="dcTestOpen('${n.id}',false)">▶️ Começar o teste valendo</button><button class="btn light" onclick="dcTestClose()">Fechar</button></div></div>`;
  }else res.innerHTML=`<div class="metric"><b>❌ Ainda não. Sem problema, é só treino.</b>${kw}${orig}<div class="actions" style="margin-top:10px">${retry}${back}<button class="btn light" onclick="dcTestClose()">Fechar</button></div></div>`;
 }
+
+/* ===== APRENDER: jogos em tela escura (igual ao Decorar) ===== */
+(function(){
+ const qz=document.getElementById('learnQuiz');if(!qz||!window.MutationObserver)return;
+ new MutationObserver(()=>{
+  const k=qz.children;if(k.length===1&&k[0].classList&&k[0].classList.contains('lrn-card'))return;if(!qz.firstChild)return;
+  const ae=document.activeElement,card=document.createElement('div');card.className='lrn-card';
+  while(qz.firstChild)card.appendChild(qz.firstChild);qz.appendChild(card);
+  if(ae&&ae!==document.body&&card.contains(ae))ae.focus();
+ }).observe(qz,{childList:true});
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!learnState)return;
+  if(document.getElementById('sumModal').classList.contains('open')||document.getElementById('dcTest').classList.contains('open'))return;
+  lrnExit();
+ });
+})();
 function lrnExit(){learnState=null;render()}
 ['appVersion','appVersionLogin'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='Versão do sistema: '+APP_VERSION});
 render();
