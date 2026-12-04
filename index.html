@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>GPS do Edital — Guia de Estudos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🎯%3C/text%3E%3C/svg%3E">
 <script>
 (function(){var t=null;try{t=localStorage.getItem('gps_theme')}catch(e){}
@@ -271,6 +272,42 @@ details.sum-disc>summary::-webkit-details-marker{display:none}details.sum-disc[o
 #learnQuiz{position:fixed;inset:0;z-index:185;background:#04070d;padding:18px 12px;overflow:auto}
 .lrn-card{background:var(--card);color:var(--text);max-width:760px;margin:0 auto;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 @media(max-width:600px){#learnQuiz{padding:8px}.lrn-card{padding:14px}}
+
+/* ===== TEMA A: claro e suave (menu lateral, cartões brancos, azul-índigo) ===== */
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2340;--muted:#5f688a;--line:#e6e9f2;--primary:#3b4cca;--soft:#eef1fb;--input:#fff;--shadow:0 2px 10px rgba(30,40,90,.06)}
+:root[data-theme=dark]{--bg:#0f1424;--card:#171d33;--text:#e8ecf8;--muted:#9aa4c7;--line:#252d4a;--primary:#7c8cff;--soft:#1f2745;--input:#121830;--shadow:0 2px 14px rgba(0,0,0,.35)}
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+:root[data-theme=dark] .btn:not(.light):not(.danger):not(.green){color:#0f1424}
+header{background:var(--card);color:var(--text);border-bottom:1px solid var(--line);box-shadow:none;padding:14px 28px}
+header h1{font-size:18px;margin:0;color:var(--primary);font-weight:700}header p{display:none}
+header #gpsUserBar{margin-top:6px}
+.theme-btn{background:var(--soft);color:var(--text);top:12px;right:24px}.theme-btn:hover{background:var(--line)}
+#gpsUserBar>span,#gpsUserBar>select{background:var(--soft);border:1px solid var(--line);color:var(--text)}
+#gpsUserBar>select option{color:#172033}
+#gpsUserBar>button{background:var(--soft);color:var(--text)}#gpsUserBar>button:hover{background:var(--line)}
+#gpsSyncStatus{color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.grid .card,.grid .card:nth-child(2),.grid .card:nth-child(3),.grid .card:nth-child(4){border-top:1px solid var(--line)}
+.stat span.muted{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat b{font-size:30px;letter-spacing:-.5px}
+h2{font-size:20px;font-weight:700}
+input,textarea,select{border-radius:10px;border-color:#d9deec}:root[data-theme=dark] input,:root[data-theme=dark] textarea,:root[data-theme=dark] select{border-color:var(--line)}
+.btn{border-radius:10px}
+.progress span{background:var(--primary)}
+.tab-btn-gps.active{background:var(--primary);border-color:var(--primary);box-shadow:none}
+:root[data-theme=dark] .tab-btn-gps.active{color:#0f1424}
+#gpsBottomNav button.active{color:var(--primary)}
+@media(min-width:1001px){
+ body.gps-in{padding-left:230px}
+ .tabs-nav-gps{position:fixed;left:0;top:0;bottom:0;width:230px;z-index:60;flex-direction:column;flex-wrap:nowrap;align-content:flex-start;gap:4px;margin:0;padding:20px 14px;background:var(--card);border-right:1px solid var(--line);border-bottom:0;overflow-y:auto;backdrop-filter:none}
+ .tabs-nav-gps::before{content:'GPS do Edital';font-weight:700;font-size:19px;color:var(--primary);padding:2px 10px 18px;flex:none}
+ .tab-btn-gps{text-align:left;border:0;background:transparent;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500;color:var(--muted);box-shadow:none}
+ .tab-btn-gps:hover{background:var(--soft);transform:none;box-shadow:none}
+ .tab-btn-gps.active{background:#e8ebff;color:#2c3bb8;font-weight:600;box-shadow:none}
+ :root[data-theme=dark] .tab-btn-gps.active{background:#232b4d;color:#fff}
+ header h1{display:none}
+ .container{max-width:1180px;padding:0 28px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -323,13 +360,13 @@ async function updateAuthUI(){
   const auth=document.getElementById('authScreen'),app=document.getElementById('appContent');
   if(!auth||!app)return;
   auth.style.display=session?'none':'flex';
-  app.style.display=session?'block':'none';
+  app.style.display=session?'block':'none';document.body.classList.toggle('gps-in',!!session);
   const header=document.querySelector('header');
   if(session&&header&&!document.getElementById('gpsUserBar')){
     const bar=document.createElement('div');bar.id='gpsUserBar';bar.style.cssText='margin-top:10px;font-size:13px;';
     const user=document.createElement('span');user.textContent='👤 '+(session.user.email||'Usuário');
     const sync=document.createElement('span');sync.id='gpsSyncStatus';sync.textContent='☁️ Conectando dados...';
-    sync.style.cssText='display:inline-block;margin-left:12px;color:#d7e1f4;';
+    sync.style.cssText='display:inline-block;margin-left:12px;';
     const btn=document.createElement('button');btn.type='button';btn.textContent='Sair';btn.style.marginLeft='10px';btn.onclick=logoutGPS;
     bar.append(user,sync,btn);header.appendChild(bar);
   }else if(!session){
@@ -556,6 +593,13 @@ Raciocínio Lógico — Proposições"></textarea>
 <p class="muted" style="margin-top:0">Os post-its para ler hoje: primeiro os fixados e os que você ainda erra, depois os novos.</p>
 <div class="actions" style="margin-bottom:10px"><button class="btn light" onclick="dcDailyNew()">🔄 Sortear de novo</button></div>
 <div id="dcDaily"></div>
+<details class="sum-disc" id="rvBox" style="margin-top:22px"><summary>🔁 Revisar decorados (livre)</summary>
+<p class="muted">Revise quando quiser os post-its que você <b>já decorou</b>. Aqui a revisão é <b>livre</b>: acertar ou errar <b>não altera</b> a contagem nem a agenda das revisões do Decorar.</p>
+<div class="row"><div class="field"><label class="small">Mostrar</label><select id="rvScope" onchange="rvScopeVal=this.value;renderRevisar()"></select></div></div>
+<div class="actions" style="margin:10px 0"><button class="btn" onclick="rvStart(false)">🎲 Revisar todos do filtro</button><button class="btn light" onclick="rvStart(true)">🎯 Só 10 aleatórios</button></div>
+<p class="muted" id="rvStats"></p>
+<div id="rvList"></div>
+</details>
 <h3 class="today-title" style="margin-top:24px">🧱 Meu mural</h3>
 <div class="row" style="margin-bottom:12px">
 <div class="field"><label class="small">Mostrar</label><select id="dcScope" onchange="dcScope=this.value;renderDecorar()"></select></div>
@@ -564,14 +608,7 @@ Raciocínio Lógico — Proposições"></textarea>
 <div id="dcWall"></div>
 </div>
 
-<div class="section card" data-tab="revisar">
-<h2>🔁 Revisar</h2>
-<p class="muted">Revise quando quiser os post-its que você <b>já decorou</b>. Aqui a revisão é <b>livre</b>: acertar ou errar <b>não altera</b> a contagem nem a agenda das revisões do Decorar.</p>
-<div class="row"><div class="field"><label class="small">Mostrar</label><select id="rvScope" onchange="rvScopeVal=this.value;renderRevisar()"></select></div></div>
-<div class="actions" style="margin:10px 0"><button class="btn" onclick="rvStart(false)">🎲 Revisar todos do filtro</button><button class="btn light" onclick="rvStart(true)">🎯 Só 10 aleatórios</button></div>
-<p class="muted" id="rvStats"></p>
-<div id="rvList"></div>
-</div>
+
 
 <div class="section card" data-tab="resumo">
 <h2>📊 Resumo do seu desempenho</h2>
@@ -667,7 +704,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 
 <script>
 (function(){
-  const TABS=[['agora','🎯 O que fazer agora'],['estudar','📚 O que estudar agora'],['decorar','🗒️ Decorar'],['revisar','🔁 Revisar'],['resumo','📊 Resumo do seu desempenho'],['quest','📝 Controle de questões'],['crit','⚠️ Assuntos críticos'],['edital','📋 Verticalização completa do edital'],['resumos','📄 Meus resumos'],['aprender','🧠 Aprender'],['config','⚙️ Configuração da prova'],['dados','🗑️ Gerenciar dados']];
+  const TABS=[['agora','🎯 O que fazer agora'],['estudar','📚 O que estudar agora'],['decorar','🗒️ Decorar'],['resumo','📊 Resumo do seu desempenho'],['quest','📝 Controle de questões'],['crit','⚠️ Assuntos críticos'],['edital','📋 Verticalização completa do edital'],['resumos','📄 Meus resumos'],['aprender','🧠 Aprender'],['config','⚙️ Configuração da prova'],['dados','🗑️ Gerenciar dados']];
   function initTabs(){
     const container=document.querySelector('.container');
     if(!container||container.querySelector('.tabs-nav-gps'))return;
@@ -712,7 +749,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.08-r'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.09-t'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -857,7 +894,7 @@ function resetSessionState(){
 }
 function setCloudStatus(message,isError=false){
  const el=document.getElementById('gpsSyncStatus');
- if(el){el.textContent=message;el.style.color=isError?'#fecaca':'#d7e1f4'}
+ if(el){el.textContent=message;el.style.color=isError?'#c93636':''}
 }
 async function setupMasterControls(session){
  gpsSignedInUserId=session.user.id;
@@ -1753,7 +1790,7 @@ function dcNoteHtml(n,daily){
  const drag=(!daily&&!edit)?` draggable="true" ondragstart="dcDragStart(event,'${n.id}')" ondragover="dcDragOver(event,'${n.id}')" ondrop="dcDrop(event,'${n.id}')"`:'';
  const body=edit
   ?`<textarea class="dc-edit" id="dcEditBox" oninput="dcDraft=this.value">${esc(dcDraft)}</textarea><div class="dc-act"><button onclick="dcSaveEdit('${n.id}')">💾 Salvar</button><button onclick="dcCancel()">Cancelar</button></div>`
-  :`${daily&&sj?`<div class="dc-from">${esc(sj.topic)}</div>`:''}<div class="dc-text">${esc(n.t)}</div><div class="dc-act">${n.st===1?`<button class="on" onclick="dcSet('${n.id}',1)" title="Decorado. Clique para desmarcar">✅ Decorado</button><button onclick="rvOne('${n.id}')" title="Revisão livre: não altera a contagem nem a agenda">🔁 Revisar</button>`:`<button onclick="dcTrainStart('${n.id}')" title="Treino opcional: complete lacunas e vá soltando aos poucos">🧩 Treinar${n.tl?' '+n.tl+'/4':''}</button><button onclick="dcTestOpen('${n.id}')" title="Escreva de memória. 3 acertos seguidos para ficar decorado">✍️ Testar${n.ok?' '+n.ok+'/3':''}</button>`}<button class="${n.st===2?'on':''}" onclick="dcSet('${n.id}',2)" title="Ainda erro">❌</button><button class="${n.pin?'on':''}" onclick="dcPin('${n.id}')" title="Fixar no topo">📌</button><button onclick="dcGoResumo('${n.sid}')" title="Abrir o resumo deste assunto">${hasSummary(sj||{})?'📄 Resumo':'📄＋'}</button>${daily?'':`<button onclick="dcEdit('${n.id}')" title="Editar">✏️</button><button class="dc-mv" onclick="dcMove('${n.id}',-1)">◀</button><button class="dc-mv" onclick="dcMove('${n.id}',1)">▶</button>`}<button onclick="dcDel('${n.id}')" title="Excluir">🗑</button></div>`;
+  :`${daily&&sj?`<div class="dc-from">${esc(sj.topic)}</div>`:''}<div class="dc-text">${esc(n.t)}</div><div class="dc-act">${n.st===1?`<button class="on" onclick="dcSet('${n.id}',1)" title="Decorado. Clique para desmarcar">✅</button><button onclick="rvOne('${n.id}')" title="Revisar (livre): não altera a contagem nem a agenda">🔁</button>`:`<button onclick="dcTrainStart('${n.id}')" title="Treinar (opcional): complete lacunas e vá soltando aos poucos">🧩${n.tl?' '+n.tl+'/4':''}</button><button onclick="dcTestOpen('${n.id}')" title="Testar: escreva de memória. 3 acertos seguidos para ficar decorado">✍️${n.ok?' '+n.ok+'/3':''}</button>`}<button class="${n.st===2?'on':''}" onclick="dcSet('${n.id}',2)" title="Ainda erro">❌</button><button class="${n.pin?'on':''}" onclick="dcPin('${n.id}')" title="Fixar no topo">📌</button><button onclick="dcGoResumo('${n.sid}')" title="Resumo: abrir o resumo deste assunto">${hasSummary(sj||{})?'📄':'📄＋'}</button>${daily?'':`<button onclick="dcEdit('${n.id}')" title="Editar">✏️</button><button class="dc-mv" onclick="dcMove('${n.id}',-1)">◀</button><button class="dc-mv" onclick="dcMove('${n.id}',1)">▶</button>`}<button onclick="dcDel('${n.id}')" title="Excluir">🗑</button></div>`;
  return `<div class="dc-note s${n.st}${n.pin?' pin':''}" style="--nc:${DC_COLORS[n.c%DC_COLORS.length]};--rot:${n.rot}deg"${drag}>${body}</div>`;
 }
 function renderDecorar(){
