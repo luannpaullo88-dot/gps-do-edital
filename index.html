@@ -336,6 +336,11 @@ th{font-weight:600;letter-spacing:.04em}
 .tag{background:#fff1e0;color:#a85a00;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600}
 :root[data-theme=dark] .tag{background:#3a2a10;color:#ffd08a}
 @media(max-width:900px){.row3{grid-template-columns:1fr}}
+
+/* ===== TELA "O QUE ESTUDAR AGORA" no estilo do modelo A ===== */
+#gps-tab-estudar{background:transparent;border:0;box-shadow:none;padding:0}
+#gps-tab-estudar>h2{font-size:26px;letter-spacing:-.4px;margin:2px 0 4px}
+#gps-tab-estudar>.muted{margin:0 0 18px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -603,7 +608,7 @@ Raciocínio Lógico — Proposições"></textarea>
 </div>
 
 <div class="section card" data-tab="estudar">
-<h2>📚 O que estudar agora</h2>
+<h2>O que estudar agora</h2>
 <p class="muted">Fila por disciplina: o que você já começou e o próximo assunto de cada matéria. Defina o peso das disciplinas que mais caem na prova para que apareçam primeiro.</p>
 <div id="todayList"></div>
 </div>
@@ -791,7 +796,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.09-v'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.09-w'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -1182,21 +1187,21 @@ function renderPriority(){
 }
 function renderToday(){
  const el=document.getElementById('todayList'),discs=[...new Set(data.subjects.map(s=>s.discipline))];
- if(!discs.length){el.innerHTML='<div class="empty">Adicione o edital para montar sua fila de estudo.</div>';return}
+ if(!discs.length){el.innerHTML='<div class="pcard"><div style="color:var(--muted)">Adicione o edital (aba Configuração da prova) para montar sua fila de estudo.</div></div>';return}
  if(studyDiscFilter!=='todas'&&!discs.includes(studyDiscFilter))studyDiscFilter='todas';
  const w=d=>data.weights[d]||1,vis=discs.slice().sort((a,b)=>w(b)-w(a)).filter(d=>studyDiscFilter==='todas'||d===studyDiscFilter);
- let h=`<div class="row" style="margin-bottom:14px"><div class="field" style="max-width:320px"><label class="small">Filtrar por disciplina</label><select onchange="studyDiscFilter=this.value;renderToday()"><option value="todas">Todas</option>${discs.map(d=>`<option value="${esc(d)}" ${d===studyDiscFilter?'selected':''}>${esc(d)}</option>`).join('')}</select></div></div>`;
+ const total=data.subjects.length,done=data.subjects.filter(s=>s.status==='estudado').length,pend=data.subjects.filter(s=>s.status==='pendente').length,pct=total?Math.round(done/total*100):0;
  const going=data.subjects.filter(s=>s.status==='estudando'&&vis.includes(s.discipline));
- h+=`<h3 class="today-title">🔵 Em andamento (${going.length})</h3>`;
- if(!going.length)h+='<div class="empty">Nenhum assunto em andamento.</div>';
- else h+='<div class="priority-grid">'+going.map(s=>{const i=data.subjects.indexOf(s);return`<div class="priority-item"><b>${esc(s.discipline)}</b><span>${esc(s.topic)}</span>${lrnBadge(s.id,true)}${decBadge(s.id,true)}<br><span class="actions" style="margin-top:7px"><button class="btn light" style="padding:6px 9px;font-size:12px" onclick="openSummary('${s.id}')">📄 Resumo</button><button class="btn green" style="padding:6px 9px;font-size:12px" onclick="concludeAndOpen(${i})">✅ Concluí</button></span></div>`}).join('')+'</div>';
- h+='<h3 class="today-title" style="margin-top:18px">➡️ Próximo assunto de cada disciplina</h3><div class="priority-grid">';
- vis.forEach(d=>{
-  const pend=data.subjects.filter(s=>s.discipline===d&&s.status==='pendente'),nx=pend[0];
-  const sel=`<select data-d="${esc(d)}" style="width:auto;padding:4px 6px;font-size:12px" onchange="setWeight(this.dataset.d,this.value)">${[[1,'Peso normal'],[2,'Peso alto'],[3,'Peso muito alto']].map(o=>`<option value="${o[0]}" ${w(d)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
-  h+=`<div class="priority-item"><b>${esc(d)}</b>${sel}<br><span style="display:block;margin-top:6px">${nx?esc(nx.topic)+lrnBadge(nx.id,true)+decBadge(nx.id,true):'✅ Sem assuntos pendentes'}</span>${nx?`<span class="muted">${pend.length} pendente(s) nesta disciplina</span><br><button class="btn light" style="margin-top:7px;padding:6px 9px;font-size:12px" onclick="setStatus(${data.subjects.indexOf(nx)},'estudando')">▶️ Começar a estudar</button>`:''}</div>`;
- });
- el.innerHTML=h+'</div>';
+ let h=`<div class="row3"><div class="pcard"><small class="pl">Em andamento</small><strong class="pn">${going.length}</strong><p class="muted" style="margin:6px 0 0">assuntos que você já começou</p></div><div class="pcard"><small class="pl">Ainda não vistos</small><strong class="pn">${pend}</strong><p class="muted" style="margin:6px 0 0">de ${total} no edital</p></div><div class="pcard"><small class="pl">Concluídos</small><strong class="pn">${pct}%</strong><div class="progress"><span style="width:${pct}%"></span></div><p class="muted" style="margin:8px 0 0">${done} de ${total} assuntos</p></div></div>`;
+ h+=`<div class="row" style="margin-bottom:14px"><div class="field" style="max-width:340px"><label class="small">Filtrar por disciplina</label><select onchange="studyDiscFilter=this.value;renderToday()"><option value="todas">Todas</option>${discs.map(d=>`<option value="${esc(d)}" ${d===studyDiscFilter?'selected':''}>${esc(d)}</option>`).join('')}</select></div></div>`;
+ h+=`<div class="pcard"><div class="pc-h"><b>Em andamento</b><span class="tag">${going.length}</span></div>`+
+  (going.length?going.map(s=>{const i=data.subjects.indexOf(s);return `<div class="li"><span><b>${esc(s.topic)}</b>${lrnBadge(s.id,true)}${decBadge(s.id,true)}<small>${esc(s.discipline)}</small></span><span class="actions"><button class="btn light" onclick="openSummary('${s.id}')">📄 Resumo</button><button class="btn green" onclick="concludeAndOpen(${i})">✅ Concluí</button></span></div>`}).join(''):'<div class="li" style="color:var(--muted)">Nenhum assunto em andamento.</div>')+'</div>';
+ h+='<div class="pcard"><div class="pc-h"><b>Próximo assunto de cada disciplina</b></div>'+vis.map(d=>{
+  const pl=data.subjects.filter(s=>s.discipline===d&&s.status==='pendente'),nx=pl[0];
+  const sel=`<select data-d="${esc(d)}" style="width:auto;padding:5px 8px;font-size:12px" onchange="setWeight(this.dataset.d,this.value)" title="Peso da disciplina na prova">${[[1,'Peso normal'],[2,'Peso alto'],[3,'Peso muito alto']].map(o=>`<option value="${o[0]}" ${w(d)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+  return `<div class="li"><span><b>${nx?esc(nx.topic):'Sem assuntos pendentes'}</b>${nx?lrnBadge(nx.id,true)+decBadge(nx.id,true):''}<small>${esc(d)}${nx?' • '+pl.length+' pendente(s)':' • disciplina concluída'}</small></span><span class="actions">${sel}${nx?`<button class="btn" onclick="setStatus(${data.subjects.indexOf(nx)},'estudando')">▶️ Começar</button>`:''}</span></div>`;
+ }).join('')+'</div>';
+ el.innerHTML=h;
 }
 function renderSummary(){
  const map={};data.subjects.forEach(s=>{if(!map[s.discipline])map[s.discipline]={total:0,done:0,weak:0,dom:0,rev:0,questions:0,correct:0};const v=map[s.discipline];v.total++;if(s.status==='estudado')v.done++;if(s.classification==='fraco')v.weak++;if(s.classification==='dominio')v.dom++;if(s.classification==='revisar')v.rev++;v.questions+=s.questions.total;v.correct+=s.questions.correct});
