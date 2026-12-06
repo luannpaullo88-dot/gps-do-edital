@@ -629,13 +629,28 @@ Raciocínio Lógico — Proposições"></textarea>
 <textarea id="dcBulk" style="margin-top:10px;min-height:120px" placeholder="Escreva o post-it aqui.&#10;Enter uma vez continua no mesmo post-it.&#10;&#10;Aperte Enter duas vezes (linha em branco) para começar outro post-it:&#10;&#10;Prazo do recurso: 5 dias&#10;&#10;Peculato: art. 312 do CP"></textarea>
 <p class="muted small" style="margin:6px 0 0">💡 <b>Enter</b> = nova linha no mesmo post-it • <b>Enter duas vezes</b> (linha em branco) = novo post-it.</p>
 <div class="actions" style="margin-top:10px"><button class="btn green" onclick="dcAdd()">➕ Colar no mural</button></div>
-<details class="sum-disc" style="margin:14px 0 0"><summary>Como funciona o Decorar</summary><p class="muted" style="margin:10px 4px 0">Seu mural de post-its: escreva o que precisa <b>decorar</b> (prazos, números, artigos, macetes, siglas) sem limite de tamanho. Para marcar um post-it como <b>decorado</b>, clique em <b>✍️ Testar</b> e escreva de memória (só as palavras-chave e os números). Se o post-it tem muito conteúdo, use o <b>🧩 Treinar</b> (opcional): você completa lacunas e vai soltando aos poucos, até escrever sem nada. Depois vale o teste: <b>3 acertos seguidos</b> (um erro zera o contador). No dia seguinte ele volta para uma revisão rápida, em que basta <b>acertar 1 vez</b>. Marque ❌ se ainda erra e fixe 📌 os mais importantes no topo.</p></details>
+<details class="sum-disc" style="margin:14px 0 0"><summary>Como funciona o Decorar</summary><p class="muted" style="margin:10px 4px 0">Seu mural de post-its: escreva o que precisa <b>decorar</b> (prazos, números, artigos, macetes, siglas) sem limite de tamanho. Para marcar um post-it como <b>decorado</b>, clique em <b>✍️ Testar</b> e escreva de memória (só as palavras-chave e os números). Se o post-it tem muito conteúdo, use o <b>🧩 Treinar</b> (opcional): você completa lacunas e vai soltando aos poucos, até escrever sem nada. Depois vale o teste: <b>3 acertos seguidos</b> (um erro zera o contador). No dia seguinte ele volta para uma revisão rápida, em que basta <b>acertar 1 vez</b>. Marque ❌ se ainda erra e fixe 📌 os mais importantes no topo. Post-its com conceito e definição também entram nos <b>Jogos de treino</b> (que não mudam esta contagem).</p></details>
 </div>
 <div class="pcard">
 <div class="pc-h"><b>Mural do dia</b><button class="btn light" onclick="dcDailyNew()">🔄 Sortear de novo</button></div>
 <p class="muted" style="margin:2px 0 12px">Os post-its para ler hoje: primeiro os fixados e os que você ainda erra, depois os novos.</p>
 <div id="dcDaily"></div>
 </div>
+<div class="pcard" id="learnHome">
+<div class="pc-h"><b>Jogos de treino</b></div>
+<p class="muted" style="margin:2px 0 12px">Post-its com <b>conceito + definição</b> (conceito na primeira linha, ou "conceito: definição") entram sozinhos nos jogos. Os jogos são só treino: <b>não mudam</b> os 3 acertos nem a revisão do Decorar, mas os erros alimentam o <b>Duelo de erros</b>. Para tirar um post-it dos jogos, use o botão 🎮 dele.</p>
+<div class="row"><div class="field"><label class="small">Jogar com</label><select id="lrnScope" onchange="updateLrnDue()"></select></div></div>
+<p class="muted" id="lrnDueInfo"></p>
+<div class="actions">
+<button class="btn" onclick="modeStart('mc1')">🎯 Escolher o conceito</button>
+<button class="btn" onclick="modeStart('mc2')">🎯 Escolher a definição</button>
+<button class="btn light" onclick="modeStart('flash')">🃏 Flashcards</button>
+<button class="btn light" onclick="modeStart('explain')">✍️ Explique com suas palavras</button>
+<button class="btn light" onclick="modeStart('hunt')">🕵️ Caça ao erro</button>
+<button class="btn light" onclick="modeStart('duel')">⚔️ Duelo de erros</button>
+</div>
+</div>
+<div id="learnQuiz" style="display:none"></div>
 <div class="pcard">
 <details class="sum-disc" id="rvBox" style="margin:0"><summary>🔁 Revisar decorados (livre)</summary>
 <p class="muted">Revise quando quiser os post-its que você <b>já decorou</b>. Aqui a revisão é <b>livre</b>: acertar ou errar <b>não altera</b> a contagem nem a agenda das revisões do Decorar.</p>
@@ -704,32 +719,7 @@ Raciocínio Lógico — Proposições"></textarea>
 <div id="summariesView"></div>
 </div>
 
-<div class="section card" data-tab="aprender">
-<h2>🧠 Aprender</h2>
-<div id="learnQuiz" style="display:none"></div>
-<div id="learnHome">
-<h3 class="today-title">🎮 Modos de estudo</h3>
-<div class="row"><div class="field"><label class="small">Estudar conceitos de</label><select id="lrnScope" onchange="updateLrnDue()"></select></div></div>
-<p class="muted" id="lrnDueInfo"></p>
-<div class="actions">
-<button class="btn" onclick="modeStart('srs')">🔁 Revisão do dia</button>
-<button class="btn light" onclick="modeStart('flash')">🃏 Flashcards</button>
-<button class="btn light" onclick="modeStart('explain')">✍️ Explique com suas palavras</button>
-<button class="btn light" onclick="modeStart('hunt')">🕵️ Caça ao erro</button>
-<button class="btn light" onclick="modeStart('duel')">⚔️ Duelo de erros</button>
-</div>
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-<p class="muted">Cadastre <b>conceito — definição</b> de um assunto, um por linha. O sistema monta 4 rodadas: na <b>1ª</b> você vê a definição e marca o conceito (5 alternativas); na <b>2ª</b> vê o conceito e marca a definição (5 alternativas); nas <b>3ª e 4ª</b> vê o conceito e escreve a definição com as <b>palavras-chave</b> (não precisa ser igual). Ao acertar a rodada 4, o conceito fica ✅ aprendido.</p>
-<div class="row">
-<div class="field"><label class="small">Assunto do edital</label><select id="lrnSubject"></select></div>
-</div>
-<textarea id="lrnBulk" style="margin-top:10px;min-height:120px" placeholder="Peculato — Apropriação de dinheiro, valor ou bem móvel público por funcionário público
-Concussão — Exigir vantagem indevida em razão da função"></textarea>
-<div class="actions" style="margin-top:10px"><button class="btn green" onclick="addConcepts()">➕ Adicionar conceitos</button></div>
-<h3 class="today-title" style="margin-top:22px">📚 Meus conceitos por matéria</h3>
-<div id="learnList"></div>
-</div>
-</div>
+
 
 <div class="section card" data-tab="dados">
 <h2>🗑️ Gerenciar dados</h2>
@@ -752,7 +742,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 
 <script>
 (function(){
-  const TABS=[['agora','🎯 O que fazer agora'],['estudar','📚 O que estudar agora'],['decorar','🗒️ Decorar'],['resumo','📊 Resumo do seu desempenho'],['quest','📝 Controle de questões'],['crit','⚠️ Assuntos críticos'],['edital','📋 Verticalização completa do edital'],['resumos','📄 Meus resumos'],['aprender','🧠 Aprender'],['config','⚙️ Configuração da prova'],['dados','🗑️ Gerenciar dados']];
+  const TABS=[['agora','🎯 O que fazer agora'],['estudar','📚 O que estudar agora'],['decorar','🗒️ Decorar'],['resumo','📊 Resumo do seu desempenho'],['quest','📝 Controle de questões'],['crit','⚠️ Assuntos críticos'],['edital','📋 Verticalização completa do edital'],['resumos','📄 Meus resumos'],['config','⚙️ Configuração da prova'],['dados','🗑️ Gerenciar dados']];
   const SVG=p=>'<svg class="ti" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
   const ICONS={
    agora:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
@@ -811,13 +801,13 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.09-x'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.10-y'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
 const num=v=>{v=Math.floor(Number(v));return Number.isFinite(v)&&v>0?v:0};
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function emptyData(){return{examName:'',examDate:'',dailyGoal:20,weights:{},anotacoes:'',learn:[],notes:[],dcDaily:{date:'',ids:[]},subjects:[],questionLogs:[],studyHistory:[]}}
+function emptyData(){return{examName:'',examDate:'',dailyGoal:20,weights:{},anotacoes:'',learnMig:false,learnOld:[],learn:[],notes:[],dcDaily:{date:'',ids:[]},subjects:[],questionLogs:[],studyHistory:[]}}
 
 const OK_TAGS=new Set(['B','STRONG','I','EM','U','S','STRIKE','MARK','SPAN','P','DIV','BR','HR','UL','OL','LI','H2','H3','BLOCKQUOTE','PRE','CODE','SUP','SUB','A','IMG','TABLE','THEAD','TBODY','TR','TD','TH']);
 const TAG_MAP={H1:'H2',H4:'H3',H5:'H3',H6:'H3',DEL:'S',INS:'U',FIGURE:'DIV',FIGCAPTION:'P',SECTION:'DIV',ARTICLE:'DIV'};
@@ -893,6 +883,8 @@ function normalizeStudyData(value){
  out.examName=typeof x.examName==='string'?x.examName:'';
  out.examDate=vd(x.examDate);
  out.anotacoes=typeof x.anotacoes==='string'?x.anotacoes.slice(0,100000):'';
+ out.learnMig=!!x.learnMig;
+ out.learnOld=(Array.isArray(x.learnOld)?x.learnOld:[]).slice(0,2000).map(r=>({sid:String(r&&r.sid||''),concept:String(r&&r.concept||'').slice(0,300),def:String(r&&r.def||'').slice(0,1500)}));
  out.dailyGoal=Math.max(20,num(x.dailyGoal)||20);
  if(x.weights&&typeof x.weights==='object')Object.keys(x.weights).forEach(k=>{if(k!=='__proto__'&&[1,2,3].includes(Number(x.weights[k])))out.weights[k]=Number(x.weights[k])});
  const used=new Set(),ids=[];
@@ -927,7 +919,7 @@ function normalizeStudyData(value){
  (Array.isArray(x.notes)?x.notes:[]).slice(0,3000).forEach(r=>{
   if(!r||typeof r!=='object')return;const sid=String(r.sid||'');if(!valid.has(sid))return;
   const tx=String(r.t??'').trim().slice(0,100000);if(!tx)return;
-  out.notes.push({id:cleanId(r.id)||newId(),sid,t:tx,c:Math.min(7,num(r.c)),rot:Math.max(-4,Math.min(4,Number(r.rot)||0)),st:[0,1,2].includes(Number(r.st))?Number(r.st):0,pin:!!r.pin,o:Number.isFinite(Number(r.o))?Number(r.o):0,ok:Number(r.st)===1?3:Math.min(3,num(r.ok)),rv:Number(r.st)===1?(vd(r.rv)||today()):'',rl:Math.min(5,num(r.rl)),tl:Math.min(4,num(r.tl))});
+  out.notes.push({id:cleanId(r.id)||newId(),sid,t:tx,c:Math.min(7,num(r.c)),rot:Math.max(-4,Math.min(4,Number(r.rot)||0)),st:[0,1,2].includes(Number(r.st))?Number(r.st):0,pin:!!r.pin,o:Number.isFinite(Number(r.o))?Number(r.o):0,ok:Number(r.st)===1?3:Math.min(3,num(r.ok)),rv:Number(r.st)===1?(vd(r.rv)||today()):'',rl:Math.min(5,num(r.rl)),tl:Math.min(4,num(r.tl)),ng:!!r.ng});
  });
  const dd=(x.dcDaily&&typeof x.dcDaily==='object')?x.dcDaily:{};
  out.dcDaily={date:vd(dd.date),ids:(Array.isArray(dd.ids)?dd.ids:[]).map(cleanId).filter(Boolean).slice(0,50)};
@@ -1150,6 +1142,7 @@ async function clearAll(){
 }
 
 function render(){
+ learnMigrate();learnSync();
  renderEditalBar();
  const en=document.getElementById('examName'),ed=document.getElementById('examDate');
  if(document.activeElement!==en)en.value=data.examName||'';
@@ -1511,30 +1504,14 @@ function delConcept(id){data.learn=data.learn.filter(x=>x.id!==id);save()}
 function toggleLrn(sid){if(lrnOpen.has(sid))lrnOpen.delete(sid);else lrnOpen.add(sid);renderLearnTab()}
 function resetLearn(sid){if(!confirm('Reiniciar o progresso deste assunto? Os conceitos continuam, mas voltam para a rodada 1.'))return;lrnItems(sid).forEach(x=>{x.r=[false,false,false,false];x.miss=0;x.due='';x.ivl=0;x.reps=0});save()}
 function renderLearnTab(){
- const home=document.getElementById('learnHome'),qz=document.getElementById('learnQuiz');if(!home)return;
+ const home=document.getElementById('learnHome'),qz=document.getElementById('learnQuiz');if(!home||!qz)return;
  if(learnState&&learnState.ed!==store.activeId)learnState=null;
  if(learnState)return;
  qz.style.display='none';home.style.display='';
- const sel=document.getElementById('lrnSubject'),cur=sel.value;
- sel.innerHTML=[...lrnGroups(data.subjects)].map(([d,l])=>`<optgroup label="${esc(d)}">`+l.map(x=>`<option value="${esc(x.id)}">${esc(x.topic)}</option>`).join('')+'</optgroup>').join('');
- if(cur&&byId(cur))sel.value=cur;
  const sc=document.getElementById('lrnScope'),scv=sc.value,s0=[...new Set(data.learn.map(x=>x.sid))].filter(byId);
- sc.innerHTML='<option value="">Todas as matérias</option>'+[...lrnGroups(s0.map(byId))].map(([d,l])=>`<optgroup label="${esc(d)}"><option value="d:${esc(d)}">📚 Toda a matéria: ${esc(d)}</option>`+l.map(x=>`<option value="${esc(x.id)}">${esc(x.topic)}</option>`).join('')+'</optgroup>').join('');
- if(scv&&[...sc.options].some(o=>o.value===scv))sc.value=scv;updateLrnDue();
- const sids=[...new Set(data.learn.map(x=>x.sid))].filter(byId),box=document.getElementById('learnList');
- if(!sids.length){box.innerHTML='<div class="empty">Nenhum conceito cadastrado ainda.</div>';return}
- const cardOf=sid=>{
-  const sj=byId(sid),it=lrnItems(sid),ln=it.filter(x=>x.r[3]).length,r=lrnRoundOf(sid),pct=Math.round(ln/it.length*100),open=lrnOpen.has(sid);
-  return `<div class="sum-item" id="lrn-${sid}"><div class="sum-item-head"><b>${esc(sj.discipline)} — ${esc(sj.topic)}</b><span class="muted">${r?'Rodada '+r+'/4':'🏆 Todos aprendidos'}</span></div>
-  <div class="barline" style="margin:8px 0"><div class="progress"><span style="width:${pct}%"></span></div><b>${ln}/${it.length}</b></div>
-  <div class="actions">${r?`<button class="btn" onclick="startLearn('${sid}')">▶️ ${r===1&&!it.some(x=>x.r[0])?'Começar':'Continuar'} (rodada ${r})</button>`:''}
-  <button class="btn light" onclick="toggleLrn('${sid}')">${open?'▾':'▸'} Conceitos</button><button class="btn light" onclick="resetLearn('${sid}')">🔄 Reiniciar</button></div>
-  ${open?'<div style="margin-top:10px">'+it.map(x=>`<div class="priority-item" style="margin-bottom:6px"><b>${x.r[3]?'✅ ':''}${esc(x.concept)}</b><span class="muted">${x.r[3]?'aprendido':'rodada '+(x.r.filter(Boolean).length+1)+'/4'}${x.miss?' • '+x.miss+' erro(s)':''}${x.due?' • revisão '+formatDate(x.due):''}</span><br><span>${esc(x.def)}</span><br><button class="btn danger" style="margin-top:6px;padding:4px 8px;font-size:11px" onclick="delConcept('${x.id}')">🗑 Excluir</button></div>`).join('')+'</div>':''}</div>`;
- };
- const ord=sids.slice().sort((x,y)=>data.subjects.indexOf(byId(x))-data.subjects.indexOf(byId(y))),bySid=new Map();
- ord.forEach(id=>{const d=byId(id).discipline;if(!bySid.has(d))bySid.set(d,[]);bySid.get(d).push(id)});
- box.innerHTML=[...bySid].map(([d,ids])=>{const its=ids.flatMap(lrnItems),ln=its.filter(x=>x.r[3]).length;
-  return `<details class="sum-disc" data-d="${esc(d)}" ${lrnClosed.has(d)?'':'open'} ontoggle="lrnToggleDisc(this)"><summary>${esc(d)} <span class="muted">(${ids.length} assunto(s) • ${its.length} conceito(s) • ${ln} ✅ aprendido(s))</span></summary>${ids.map(cardOf).join('')}</details>`}).join('');
+ sc.innerHTML='<option value="">Todos os post-its dos jogos</option>'+[...lrnGroups(s0.map(byId))].map(([d,l])=>`<optgroup label="${esc(d)}"><option value="d:${esc(d)}">📚 Toda a matéria: ${esc(d)}</option>`+l.map(x=>`<option value="${esc(x.id)}">${esc(x.topic)}</option>`).join('')+'</optgroup>').join('');
+ if(scv&&[...sc.options].some(o=>o.value===scv))sc.value=scv;
+ updateLrnDue();
 }
 function startLearn(sid){
  const n=lrnRoundOf(sid);if(!n)return;
@@ -1627,11 +1604,11 @@ function fmtD(d){return d<=1?'1 dia':d<30?d+' dias':Math.round(d/30)+' mês(es)'
 function lrnScopeItems(){const v=document.getElementById('lrnScope').value;if(v.startsWith('d:')){const d=v.slice(2);return data.learn.filter(x=>{const sj=byId(x.sid);return sj&&sj.discipline===d})}return v?lrnItems(v):data.learn.slice()}
 function updateLrnDue(){
  const e=document.getElementById('lrnDueInfo');if(!e)return;
- const it=lrnScopeItems(),t=today();
- e.innerHTML=it.length?`<b>${it.filter(x=>x.due&&x.due<=t).length}</b> para revisar hoje • <b>${it.filter(x=>!x.due).length}</b> ainda não revisado(s) • <b>${it.filter(x=>x.miss>0).length}</b> com erros`:'Cadastre conceitos abaixo para liberar os modos de estudo.';
+ const it=lrnScopeItems();
+ e.innerHTML=it.length?`<b>${it.length}</b> post-it(s) nos jogos • <b>${it.filter(x=>x.miss>0).length}</b> com erros`+(data.learn.length<5?' • <b>faltam post-its para os jogos de escolha</b> (mínimo 5 no edital)':''):`Nenhum post-it com conceito e definição ainda (${data.notes.length} no mural). Escreva o conceito na primeira linha, ou use "conceito: definição".`;
 }
 function modeStart(mode){
- const items=lrnScopeItems();if(!items.length){alert('Cadastre conceitos primeiro.');return}
+ const items=lrnScopeItems();if(!items.length){alert('Cole post-its com conceito e definição primeiro (conceito na primeira linha, ou "conceito: definição").');return}
  const t=today();let q=[];
  if(mode==='srs'){
   const due=items.filter(x=>x.due&&x.due<=t).sort((a,b)=>a.due<b.due?-1:1),nw=shuffle(items.filter(x=>!x.due)).slice(0,10);
@@ -1639,6 +1616,10 @@ function modeStart(mode){
  }else if(mode==='flash')q=shuffle(items);
  else if(mode==='explain')q=shuffle(items).slice(0,10);
  else if(mode==='hunt')q=shuffle(items).slice(0,12);
+ else if(mode==='mc1'||mode==='mc2'){
+  if(new Set(data.learn.map(x=>lrnNorm(x.concept))).size<5||new Set(data.learn.map(x=>lrnNorm(x.def))).size<5){alert('Para os jogos de 5 alternativas é preciso ter pelo menos 5 post-its com conceito e definição diferentes no edital.');return}
+  q=shuffle(items).slice(0,15);
+ }
  else{
   q=items.filter(x=>x.miss>0).sort((a,b)=>b.miss-a.miss).slice(0,10);
   if(!q.length){alert('Você ainda não tem conceitos com erros. 👏');return}
@@ -1678,8 +1659,8 @@ function mShow(){
  }else if(m==='hunt'){
   qz.innerHTML=mHead('🕵️ Caça ao erro')+'<p class="muted">Uma palavra desta definição foi trocada. Clique nela!</p>'+mBox('Conceito',it.concept,18)+'<div class="metric" style="line-height:2;font-size:17px">'+L.hunt.toks.map((t,i)=>/^\s+$/.test(t)?t:`<span class="hw" onclick="huntPick(${i})">${esc(t)}</span>`).join('')+'</div><div id="mBack"></div>';
  }else{
-  L.dir=Math.random()<0.5?'concept':'def';L.opts=lrnOptions(it,L.dir);
-  qz.innerHTML=mHead('⚔️ Duelo de erros')+`<p class="muted">Erros acumulados neste conceito: ${it.miss}. Acerte para reduzir.</p>`+(L.dir==='concept'?mBox('Definição',it.def,16):mBox('Conceito',it.concept,20))+L.opts.map((o,i)=>`<button type="button" class="btn light lrn-opt" onclick="duelPick(${i})">${'ABCDE'[i]}) ${esc(o)}</button>`).join('')+'<div id="mBack" style="margin-top:12px"></div>';
+  L.dir=L.mode==='mc1'?'concept':L.mode==='mc2'?'def':(Math.random()<0.5?'concept':'def');L.opts=lrnOptions(it,L.dir);
+  qz.innerHTML=mHead(L.mode==='duel'?'⚔️ Duelo de erros':L.mode==='mc1'?'🎯 Escolha o conceito':'🎯 Escolha a definição')+(L.mode==='duel'?`<p class="muted">Erros acumulados neste conceito: ${it.miss}. Acerte para reduzir.</p>`:'')+(L.dir==='concept'?mBox('Definição',it.def,16):mBox('Conceito',it.concept,20))+L.opts.map((o,i)=>`<button type="button" class="btn light lrn-opt" onclick="duelPick(${i})">${'ABCDE'[i]}) ${esc(o)}</button>`).join('')+'<div id="mBack" style="margin-top:12px"></div>';
  }
 }
 function flashFlip(){
@@ -1728,11 +1709,7 @@ function mEnd(){
 }
 
 function lrnCount(id){return data.learn.filter(x=>x.sid===id).length}
-function lrnBadge(id,always){
- const n=lrnCount(id);
- if(n)return `<button type="button" class="lrn-badge on" title="${n} conceito(s) no Aprender. Clique para abrir" onclick="event.stopPropagation();goLearn('${id}')">🧠 ${n}</button>`;
- return always?`<button type="button" class="lrn-badge" title="Adicionar conceitos deste assunto no Aprender" onclick="event.stopPropagation();goLearn('${id}')">🧠＋</button>`:'';
-}
+function lrnBadge(){return''}
 function goLearn(id){
  const sj=byId(id);if(!sj)return;
  if(learnState){learnState=null;render()}
@@ -1818,8 +1795,8 @@ function dcAdd(){
  const parts=raw.replace(/^[ \t]*---[ \t]*$/gm,'').split(/\n[ \t]*\n/).map(x=>x.trim()).filter(Boolean);
  if(data.notes.length+parts.length>3000){alert('Limite de 3000 post-its por edital.');return}
  let o=data.notes.filter(n=>n.sid===sid).reduce((m,n)=>Math.max(m,n.o),-10)+10;
- parts.forEach(t=>{data.notes.push({id:newId(),sid,t:t.slice(0,100000),c:Math.floor(Math.random()*DC_COLORS.length),rot:Math.round((Math.random()*6-3)*10)/10,st:0,pin:false,o:o,ok:0,rv:'',rl:0,tl:0});o+=10});
- box.value='';dcScope=sid;dcStatus='';dcClosed.delete(byId(sid).discipline);save();toast('🗒️ '+parts.length+' post-it(s) colado(s) no mural.');
+ parts.forEach(t=>{data.notes.push({id:newId(),sid,t:t.slice(0,100000),c:Math.floor(Math.random()*DC_COLORS.length),rot:Math.round((Math.random()*6-3)*10)/10,st:0,pin:false,o:o,ok:0,rv:'',rl:0,tl:0,ng:false});o+=10});
+ box.value='';dcScope=sid;dcStatus='';dcClosed.delete(byId(sid).discipline);save();{const el=parts.filter(t=>dcSplit(t).head&&dcSplit(t).body).length,tot=dcEligible().length;toast('🗒️ '+parts.length+' post-it(s) colado(s)'+(el?' • '+el+' entram nos jogos'+(tot>=5?' (🎮 jogos liberados)':' (faltam '+(5-tot)+' para liberar os jogos)'):'')+'.')}
 }
 function dcFind(id){return data.notes.find(n=>n.id===id)}
 function dcSet(id,v){const n=dcFind(id);if(!n)return;if(v===1&&n.st!==1){dcTestOpen(id);return}n.st=n.st===v?0:v;if(n.st!==0||v===1)n.ok=0;if(n.st!==1){n.rv='';n.rl=0;n.tl=0}save()}
@@ -1856,7 +1833,7 @@ function dcNoteHtml(n,daily){
  const drag=(!daily&&!edit)?` draggable="true" ondragstart="dcDragStart(event,'${n.id}')" ondragover="dcDragOver(event,'${n.id}')" ondrop="dcDrop(event,'${n.id}')"`:'';
  const body=edit
   ?`<textarea class="dc-edit" id="dcEditBox" oninput="dcDraft=this.value">${esc(dcDraft)}</textarea><div class="dc-act"><button onclick="dcSaveEdit('${n.id}')">💾 Salvar</button><button onclick="dcCancel()">Cancelar</button></div>`
-  :`${daily&&sj?`<div class="dc-from">${esc(sj.topic)}</div>`:''}<div class="dc-text">${esc(n.t)}</div><div class="dc-act">${n.st===1?`<button class="on" onclick="dcSet('${n.id}',1)" title="Decorado. Clique para desmarcar">✅</button><button onclick="rvOne('${n.id}')" title="Revisar (livre): não altera a contagem nem a agenda">🔁</button>`:`<button onclick="dcTrainStart('${n.id}')" title="Treinar (opcional): complete lacunas e vá soltando aos poucos">🧩${n.tl?' '+n.tl+'/4':''}</button><button onclick="dcTestOpen('${n.id}')" title="Testar: escreva de memória. 3 acertos seguidos para ficar decorado">✍️${n.ok?' '+n.ok+'/3':''}</button>`}<button class="${n.st===2?'on':''}" onclick="dcSet('${n.id}',2)" title="Ainda erro">❌</button><button class="${n.pin?'on':''}" onclick="dcPin('${n.id}')" title="Fixar no topo">📌</button><button onclick="dcGoResumo('${n.sid}')" title="Resumo: abrir o resumo deste assunto">${hasSummary(sj||{})?'📄':'📄＋'}</button>${daily?'':`<button onclick="dcEdit('${n.id}')" title="Editar">✏️</button><button class="dc-mv" onclick="dcMove('${n.id}',-1)">◀</button><button class="dc-mv" onclick="dcMove('${n.id}',1)">▶</button>`}<button onclick="dcDel('${n.id}')" title="Excluir">🗑</button></div>`;
+  :`${daily&&sj?`<div class="dc-from">${esc(sj.topic)}</div>`:''}<div class="dc-text">${esc(n.t)}</div><div class="dc-act">${n.st===1?`<button class="on" onclick="dcSet('${n.id}',1)" title="Decorado. Clique para desmarcar">✅</button><button onclick="rvOne('${n.id}')" title="Revisar (livre): não altera a contagem nem a agenda">🔁</button>`:`<button onclick="dcTrainStart('${n.id}')" title="Treinar (opcional): complete lacunas e vá soltando aos poucos">🧩${n.tl?' '+n.tl+'/4':''}</button><button onclick="dcTestOpen('${n.id}')" title="Testar: escreva de memória. 3 acertos seguidos para ficar decorado">✍️${n.ok?' '+n.ok+'/3':''}</button>`}<button class="${n.st===2?'on':''}" onclick="dcSet('${n.id}',2)" title="Ainda erro">❌</button><button class="${n.pin?'on':''}" onclick="dcPin('${n.id}')" title="Fixar no topo">📌</button><button onclick="dcGoResumo('${n.sid}')" title="Resumo: abrir o resumo deste assunto">${hasSummary(sj||{})?'📄':'📄＋'}</button>${dcSplit(n.t).head&&dcSplit(n.t).body?`<button onclick="dcGame('${n.id}')" title="${n.ng?'Fora dos jogos. Clique para incluir':'Está nos jogos. Clique para tirar dos jogos'}">${n.ng?'🚫':'🎮'}</button>`:''}${daily?'':`<button onclick="dcEdit('${n.id}')" title="Editar">✏️</button><button class="dc-mv" onclick="dcMove('${n.id}',-1)">◀</button><button class="dc-mv" onclick="dcMove('${n.id}',1)">▶</button>`}<button onclick="dcDel('${n.id}')" title="Excluir">🗑</button></div>`;
  return `<div class="dc-note s${n.st}${n.pin?' pin':''}" style="--nc:${DC_COLORS[n.c%DC_COLORS.length]};--rot:${n.rot}deg"${drag}>${body}</div>`;
 }
 function renderDecorar(){
@@ -2492,6 +2469,35 @@ function renderRevisar(){
  ord.forEach(id=>{const d=byId(id).discipline;if(!byDisc.has(d))byDisc.set(d,[]);byDisc.get(d).push(id)});
  list.innerHTML=[...byDisc].map(([d,ids])=>`<details class="sum-disc" open><summary>${esc(d)} <span class="muted">(${ids.reduce((a,i)=>a+bySid.get(i).length,0)})</span></summary>`+
   ids.map(id=>`<div style="margin-bottom:14px"><b>${esc(byId(id).topic)}</b><div class="priority-grid" style="margin-top:6px">`+bySid.get(id).sort(dcCmp).map((n,i)=>{const h=dcSplit(n.t).head;return `<div class="priority-item"><b>${esc(h||'Post-it '+(i+1))}</b><span class="muted">${n.rv?'Agenda: '+formatDate(n.rv):''}</span><br><span class="actions" style="margin-top:7px"><button class="btn" style="padding:6px 10px;font-size:12px" onclick="rvOne('${n.id}')">🔁 Revisar</button><button class="btn light" style="padding:6px 10px;font-size:12px" onclick="dcGoResumo('${n.sid}')">📄 Resumo</button></span></div>`}).join('')+'</div></div>').join('')+'</details>').join('');
+}
+
+/* ===== DECORAR + JOGOS: os post-its com conceito e definição alimentam os jogos ===== */
+function dcEligible(){return data.notes.filter(n=>{if(n.ng||!byId(n.sid))return false;const sp=dcSplit(n.t);return !!(sp.head&&sp.body)})}
+function dcGame(id){const n=dcFind(id);if(!n)return;n.ng=!n.ng;save();toast(n.ng?'🚫 Post-it fora dos jogos.':'🎮 Post-it incluído nos jogos.')}
+function learnSync(){
+ const map=new Map(data.learn.map(x=>[x.id,x])),out=[];
+ dcEligible().forEach(n=>{
+  const sp=dcSplit(n.t),old=map.get(n.id),c=sp.head.slice(0,300),d=sp.body.slice(0,1500);
+  if(old){old.sid=n.sid;old.concept=c;old.def=d;out.push(old)}
+  else out.push({id:n.id,sid:n.sid,concept:c,def:d,r:[false,false,false,false],miss:0,due:'',ivl:0,ease:2.5,reps:0,own:''});
+ });
+ data.learn=out;
+}
+function learnMigrate(){
+ if(data.learnMig)return;data.learnMig=true;
+ if(!data.learn.length){persist();return}
+ data.learnOld=data.learn.map(x=>({sid:x.sid,concept:x.concept,def:x.def})).slice(0,2000);
+ let add=0,o=data.notes.reduce((m,n)=>Math.max(m,n.o),-10)+10;
+ data.learn.forEach(x=>{
+  if(!byId(x.sid))return;
+  const key=lrnNorm(x.concept),ex=data.notes.find(n=>n.sid===x.sid&&lrnNorm(dcSplit(n.t).head)===key);
+  if(ex){x.id=ex.id;return}
+  if(data.notes.length>=3000)return;
+  const n={id:newId(),sid:x.sid,t:x.concept+'\n'+x.def,c:Math.floor(Math.random()*DC_COLORS.length),rot:Math.round((Math.random()*6-3)*10)/10,st:0,pin:false,o:o,ok:0,rv:'',rl:0,tl:0,ng:false};
+  o+=10;data.notes.push(n);x.id=n.id;add++;
+ });
+ persist();
+ if(add&&typeof cloudReady!=='undefined'&&cloudReady)toast('🗒️ '+add+' conceito(s) do antigo Aprender viraram post-its no Decorar. Uma cópia de segurança ficou guardada.');
 }
 function lrnExit(){learnState=null;render()}
 ['appVersion','appVersionLogin'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='Versão do sistema: '+APP_VERSION});
