@@ -341,6 +341,12 @@ th{font-weight:600;letter-spacing:.04em}
 #gps-tab-estudar{background:transparent;border:0;box-shadow:none;padding:0}
 #gps-tab-estudar>h2{font-size:26px;letter-spacing:-.4px;margin:2px 0 4px}
 #gps-tab-estudar>.muted{margin:0 0 18px}
+
+/* ===== TELA "DECORAR" no estilo do modelo A ===== */
+#gps-tab-decorar{background:transparent;border:0;box-shadow:none;padding:0}
+#gps-tab-decorar>h2{font-size:26px;letter-spacing:-.4px;margin:2px 0 4px}
+.pbn{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-left:4px solid var(--primary)}
+#dcStats b{color:var(--text)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -614,32 +620,41 @@ Raciocínio Lógico — Proposições"></textarea>
 </div>
 
 <div class="section card" data-tab="decorar">
-<h2>🗒️ Decorar</h2>
-<p class="muted">Seu mural de post-its: escreva o que precisa <b>decorar</b> (prazos, números, artigos, macetes, siglas) sem limite de tamanho. Para marcar um post-it como <b>decorado</b>, clique em <b>✍️ Testar</b> e escreva de memória (só as palavras-chave e os números). Se o post-it tem muito conteúdo, use o <b>🧩 Treinar</b> (opcional): você completa lacunas e vai soltando aos poucos, até escrever sem nada. Depois vale o teste: <b>3 acertos seguidos</b> (um erro zera o contador). No dia seguinte ele volta para uma revisão rápida, em que basta <b>acertar 1 vez</b>. Marque ❌ se ainda erra e fixe 📌 os mais importantes no topo.</p>
+<h2>Decorar</h2>
+<p class="muted" id="dcStats" style="margin:0 0 18px"></p>
+<div id="dcDueBox"></div>
+<div class="pcard">
+<div class="pc-h"><b>Colar post-its</b></div>
 <div class="row"><div class="field"><label class="small">Assunto do edital</label><select id="dcSubject"></select></div></div>
 <textarea id="dcBulk" style="margin-top:10px;min-height:120px" placeholder="Escreva o post-it aqui.&#10;Enter uma vez continua no mesmo post-it.&#10;&#10;Aperte Enter duas vezes (linha em branco) para começar outro post-it:&#10;&#10;Prazo do recurso: 5 dias&#10;&#10;Peculato: art. 312 do CP"></textarea>
 <p class="muted small" style="margin:6px 0 0">💡 <b>Enter</b> = nova linha no mesmo post-it • <b>Enter duas vezes</b> (linha em branco) = novo post-it.</p>
 <div class="actions" style="margin-top:10px"><button class="btn green" onclick="dcAdd()">➕ Colar no mural</button></div>
-<p class="muted" id="dcStats" style="margin-top:14px"></p>
-<div id="dcDueBox" style="margin:12px 0"></div>
-<h3 class="today-title" style="margin-top:20px">🌅 Mural do dia</h3>
-<p class="muted" style="margin-top:0">Os post-its para ler hoje: primeiro os fixados e os que você ainda erra, depois os novos.</p>
-<div class="actions" style="margin-bottom:10px"><button class="btn light" onclick="dcDailyNew()">🔄 Sortear de novo</button></div>
+<details class="sum-disc" style="margin:14px 0 0"><summary>Como funciona o Decorar</summary><p class="muted" style="margin:10px 4px 0">Seu mural de post-its: escreva o que precisa <b>decorar</b> (prazos, números, artigos, macetes, siglas) sem limite de tamanho. Para marcar um post-it como <b>decorado</b>, clique em <b>✍️ Testar</b> e escreva de memória (só as palavras-chave e os números). Se o post-it tem muito conteúdo, use o <b>🧩 Treinar</b> (opcional): você completa lacunas e vai soltando aos poucos, até escrever sem nada. Depois vale o teste: <b>3 acertos seguidos</b> (um erro zera o contador). No dia seguinte ele volta para uma revisão rápida, em que basta <b>acertar 1 vez</b>. Marque ❌ se ainda erra e fixe 📌 os mais importantes no topo.</p></details>
+</div>
+<div class="pcard">
+<div class="pc-h"><b>Mural do dia</b><button class="btn light" onclick="dcDailyNew()">🔄 Sortear de novo</button></div>
+<p class="muted" style="margin:2px 0 12px">Os post-its para ler hoje: primeiro os fixados e os que você ainda erra, depois os novos.</p>
 <div id="dcDaily"></div>
-<details class="sum-disc" id="rvBox" style="margin-top:22px"><summary>🔁 Revisar decorados (livre)</summary>
+</div>
+<div class="pcard">
+<details class="sum-disc" id="rvBox" style="margin:0"><summary>🔁 Revisar decorados (livre)</summary>
 <p class="muted">Revise quando quiser os post-its que você <b>já decorou</b>. Aqui a revisão é <b>livre</b>: acertar ou errar <b>não altera</b> a contagem nem a agenda das revisões do Decorar.</p>
 <div class="row"><div class="field"><label class="small">Mostrar</label><select id="rvScope" onchange="rvScopeVal=this.value;renderRevisar()"></select></div></div>
 <div class="actions" style="margin:10px 0"><button class="btn" onclick="rvStart(false)">🎲 Revisar todos do filtro</button><button class="btn light" onclick="rvStart(true)">🎯 Só 10 aleatórios</button></div>
 <p class="muted" id="rvStats"></p>
 <div id="rvList"></div>
 </details>
-<h3 class="today-title" style="margin-top:24px">🧱 Meu mural</h3>
-<div class="row" style="margin-bottom:12px">
+</div>
+<div class="pcard">
+<div class="pc-h"><b>Meu mural</b></div>
+<div class="row" style="margin:8px 0 12px">
 <div class="field"><label class="small">Mostrar</label><select id="dcScope" onchange="dcScope=this.value;renderDecorar()"></select></div>
 <div class="field"><label class="small">Situação</label><select id="dcStatus" onchange="dcStatus=this.value;renderDecorar()"><option value="">Todos</option><option value="0">🆕 Novos</option><option value="1">✅ Decorei</option><option value="2">❌ Ainda erro</option></select></div>
 </div>
 <div id="dcWall"></div>
 </div>
+</div>
+
 
 
 
@@ -796,7 +811,7 @@ Concussão — Exigir vantagem indevida em razão da função"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.09-w'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.09-x'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -2304,7 +2319,7 @@ function dcDue(){const t=today();return data.notes.filter(n=>n.st===1&&n.rv&&n.r
 function dcDueRender(){
  const b=document.getElementById('dcDueBox');if(!b)return;
  const due=dcDue(),t=today(),next=data.notes.filter(n=>n.st===1&&n.rv&&n.rv>t).map(n=>n.rv).sort()[0];
- b.innerHTML=due.length?`<div class="metric" style="border-left:4px solid var(--primary)"><b>🔁 ${due.length} post-it(s) decorado(s) para revisar hoje</b><p class="muted" style="margin:4px 0 8px">Basta acertar 1 vez cada um.</p><button class="btn" onclick="dcReviewStart()">Revisar agora</button></div>`:(next?`<p class="muted">🔁 Nenhuma revisão para hoje. Próxima: <b>${formatDate(next)}</b>.</p>`:'');
+ b.innerHTML=due.length?`<div class="pcard pbn"><div><b>${due.length} post-it(s) decorado(s) para revisar hoje</b><div class="muted" style="margin-top:2px">Basta acertar 1 vez cada um.</div></div><button class="btn" onclick="dcReviewStart()">Revisar agora</button></div>`:(next?`<div class="pcard pbn"><div><b>Nenhuma revisão para hoje</b><div class="muted" style="margin-top:2px">Próxima revisão: ${formatDate(next)}</div></div></div>`:'');
 }
 function dcReviewStart(){
  const q=shuffle(dcDue().map(n=>n.id));if(!q.length){toast('Nenhum post-it para revisar hoje. 👏');return}
