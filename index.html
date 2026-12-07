@@ -347,6 +347,11 @@ th{font-weight:600;letter-spacing:.04em}
 #gps-tab-decorar>h2{font-size:26px;letter-spacing:-.4px;margin:2px 0 4px}
 .pbn{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-left:4px solid var(--primary)}
 #dcStats b{color:var(--text)}
+.lq-bar{display:flex;height:10px;border-radius:8px;background:var(--line);overflow:hidden;margin:12px 0 6px}
+.lq-bar i{display:block;height:100%}.lq-bar i.m{background:#16a34a}.lq-bar i.f{background:#f59e0b}
+.lq-leg{display:flex;gap:16px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin-bottom:10px}
+.lq-opts label{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14px;cursor:pointer}.lq-opts input{width:auto}
+.lq-ans{width:100%;margin-top:6px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -642,8 +647,7 @@ Raciocínio Lógico — Proposições"></textarea>
 <div class="row"><div class="field"><label class="small">Jogar com</label><select id="lrnScope" onchange="updateLrnDue()"></select></div></div>
 <p class="muted" id="lrnDueInfo"></p>
 <div class="actions">
-<button class="btn" onclick="modeStart('mc1')">🎯 Escolher o conceito</button>
-<button class="btn" onclick="modeStart('mc2')">🎯 Escolher a definição</button>
+<button class="btn" onclick="lqStart()" title="Como o modo Aprender do Quizlet: começa com múltipla escolha e depois pede para escrever">🎓 Aprender</button>
 <button class="btn light" onclick="modeStart('flash')">🃏 Flashcards</button>
 <button class="btn light" onclick="modeStart('explain')">✍️ Explique com suas palavras</button>
 <button class="btn light" onclick="modeStart('hunt')">🕵️ Caça ao erro</button>
@@ -801,7 +805,7 @@ Raciocínio Lógico — Proposições"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.10-y'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.10-z'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -914,7 +918,7 @@ function normalizeStudyData(value){
  (Array.isArray(x.learn)?x.learn:[]).slice(0,2000).forEach(r=>{
   if(!r||typeof r!=='object')return;const sid=String(r.sid||'');if(!valid.has(sid))return;
   const cc=String(r.concept??'').trim().slice(0,300),dd=String(r.def??'').trim().slice(0,1500);if(!cc||!dd)return;
-  const rr=Array.isArray(r.r)?r.r:[];out.learn.push({id:cleanId(r.id)||newId(),sid,concept:cc,def:dd,r:[0,1,2,3].map(n=>!!rr[n]),miss:num(r.miss),due:vd(r.due),ivl:num(r.ivl),ease:Math.min(3,Math.max(1.3,Number(r.ease)||2.5)),reps:num(r.reps),own:String(r.own||'').slice(0,2000)});
+  const rr=Array.isArray(r.r)?r.r:[];out.learn.push({id:cleanId(r.id)||newId(),sid,concept:cc,def:dd,r:[0,1,2,3].map(n=>!!rr[n]),miss:num(r.miss),lv:Math.min(2,num(r.lv)),due:vd(r.due),ivl:num(r.ivl),ease:Math.min(3,Math.max(1.3,Number(r.ease)||2.5)),reps:num(r.reps),own:String(r.own||'').slice(0,2000)});
  });
  (Array.isArray(x.notes)?x.notes:[]).slice(0,3000).forEach(r=>{
   if(!r||typeof r!=='object')return;const sid=String(r.sid||'');if(!valid.has(sid))return;
@@ -2479,7 +2483,7 @@ function learnSync(){
  dcEligible().forEach(n=>{
   const sp=dcSplit(n.t),old=map.get(n.id),c=sp.head.slice(0,300),d=sp.body.slice(0,1500);
   if(old){old.sid=n.sid;old.concept=c;old.def=d;out.push(old)}
-  else out.push({id:n.id,sid:n.sid,concept:c,def:d,r:[false,false,false,false],miss:0,due:'',ivl:0,ease:2.5,reps:0,own:''});
+  else out.push({id:n.id,sid:n.sid,concept:c,def:d,r:[false,false,false,false],miss:0,lv:0,due:'',ivl:0,ease:2.5,reps:0,own:''});
  });
  data.learn=out;
 }
@@ -2499,6 +2503,111 @@ function learnMigrate(){
  persist();
  if(add&&typeof cloudReady!=='undefined'&&cloudReady)toast('🗒️ '+add+' conceito(s) do antigo Aprender viraram post-its no Decorar. Uma cópia de segurança ficou guardada.');
 }
+
+/* ===== JOGO "APRENDER" (modo adaptativo, como o Learn do Quizlet) ===== */
+let lqOpts={ans:'both',mc:true,wr:true},lqTimer=null;
+function lqItem(id){return data.learn.find(x=>x.id===id)}
+function lqLv(x){return x.lv||0}
+function lqNorm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function lqLev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){let prev=p[0];p[0]=i;for(let j=1;j<=n;j++){const t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}return p[n]}
+function lqTermOk(ans,term){const a=lqNorm(ans),b=lqNorm(term);if(!a)return{ok:false};if(a===b)return{ok:true};const tol=b.length>=10?2:b.length>=5?1:0;return lqLev(a,b)<=tol?{ok:true,close:true}:{ok:false}}
+function lqStats(){const its=learnState.ids.map(lqItem).filter(Boolean);return{m:its.filter(x=>lqLv(x)===2).length,f:its.filter(x=>lqLv(x)===1).length,n:its.filter(x=>lqLv(x)===0).length,t:its.length}}
+function lqBar(){const s=lqStats(),pc=v=>s.t?v/s.t*100:0;return `<div class="lq-bar"><i class="m" style="width:${pc(s.m)}%"></i><i class="f" style="width:${pc(s.f)}%"></i></div><div class="lq-leg"><span><b>${s.m}</b> dominados</span><span><b>${s.f}</b> aprendendo</span><span><b>${s.n}</b> não estudados</span></div>`}
+function lqHead(sub){return `<div class="actions" style="justify-content:space-between;align-items:center"><b>🎓 Aprender${sub?' • '+sub:''}</b><button class="btn light" onclick="lrnExit()">✖ Sair</button></div>`}
+function lqShow(html){const q=document.getElementById('learnQuiz');document.getElementById('learnHome').style.display='none';q.style.display='';q.innerHTML=html}
+function lqStart(){
+ const items=lrnScopeItems();if(!items.length){alert('Cole post-its com conceito e definição primeiro (conceito na primeira linha, ou "conceito: definição").');return}
+ learnState={ed:store.activeId,mode:'learn',ids:items.map(x=>x.id),missed:new Set(),roundNo:0,errors:0,cur:null,round:null};
+ lqOptsShow();
+}
+function lqOptsShow(){
+ const s=lqStats(),started=s.m+s.f>0,o=lqOpts;
+ lqShow(lqHead('')+lqBar()+`<h3 style="margin:14px 0 4px">Opções</h3><div class="lq-opts"><b style="font-size:13px">Responder com</b>
+ <label><input type="radio" name="lqAns" ${o.ans==='both'?'checked':''} onchange="lqOpts.ans='both'"> Conceito e definição (misturado)</label>
+ <label><input type="radio" name="lqAns" ${o.ans==='def'?'checked':''} onchange="lqOpts.ans='def'"> Definição (aparece o conceito)</label>
+ <label><input type="radio" name="lqAns" ${o.ans==='term'?'checked':''} onchange="lqOpts.ans='term'"> Conceito (aparece a definição)</label>
+ <b style="font-size:13px;display:block;margin-top:8px">Tipos de pergunta</b>
+ <label><input type="checkbox" ${o.mc?'checked':''} onchange="lqOpts.mc=this.checked"> Múltipla escolha</label>
+ <label><input type="checkbox" ${o.wr?'checked':''} onchange="lqOpts.wr=this.checked"> Escrever a resposta</label></div>
+ <p class="muted" style="margin:10px 0">Você começa com múltipla escolha. Acertando, o conceito passa a ser perguntado por escrito, e só fica <b>dominado</b> quando você acerta escrevendo. Os que você erra voltam mais vezes.</p>
+ <div class="actions"><button class="btn" onclick="lqBegin()">${started?'Continuar':'Começar'}</button>${started?'<button class="btn light" onclick="lqReset()">Reiniciar progresso</button>':''}</div>`);
+}
+function lqReset(){learnState.ids.map(lqItem).filter(Boolean).forEach(x=>{x.lv=0});persist();lqOptsShow()}
+function lqBegin(){if(!lqOpts.mc&&!lqOpts.wr){toast('Escolha pelo menos um tipo de pergunta.',true);return}lqNextRound()}
+function lqNextRound(){
+ const L=learnState,live=L.ids.map(lqItem).filter(x=>x&&lqLv(x)<2);
+ if(!live.length){lqFinish();return}
+ const mi=live.filter(x=>L.missed.has(x.id)),rest=live.filter(x=>!L.missed.has(x.id)),f1=shuffle(rest.filter(x=>lqLv(x)===1)),f0=shuffle(rest.filter(x=>lqLv(x)===0));
+ const pick=[...mi.slice(0,7)];
+ [...f1.slice(0,3),...f0.slice(0,4),...f1.slice(3),...f0.slice(4)].forEach(x=>{if(pick.length<7)pick.push(x)});
+ L.roundNo++;L.round={queue:shuffle(pick.map(x=>x.id)),total:pick.length,done:0,errs:0,ids:pick.map(x=>x.id)};L.missed=new Set();
+ lqAsk();
+}
+function lqOptions(it,f){
+ const same=data.learn.filter(x=>x.id!==it.id&&lqNorm(x[f])!==lqNorm(it[f])),seen=new Set([lqNorm(it[f])]),out=[];
+ shuffle(same.filter(x=>x.sid===it.sid)).concat(shuffle(same.filter(x=>x.sid!==it.sid))).forEach(x=>{const k=lqNorm(x[f]);if(out.length<3&&!seen.has(k)){seen.add(k);out.push(x[f])}});
+ return out.length?shuffle([it[f],...out]):null;
+}
+function lqAsk(){
+ const L=learnState;if(!L.round.queue.length){lqRoundEnd();return}
+ const it=lqItem(L.round.queue[0]),lv=lqLv(it);
+ const dir=lqOpts.ans==='both'?(Math.random()<0.5?'def':'term'):lqOpts.ans,f=dir==='def'?'def':'concept';
+ const mcOpts=lqOpts.mc?lqOptions(it,f):null;
+ let type=lv===0?(mcOpts?'mc':'wr'):(lqOpts.wr?'wr':(mcOpts?'mc':'wr'));
+ if(type==='mc'&&!mcOpts)type='wr';
+ L.cur={id:it.id,type,dir,f,opts:type==='mc'?mcOpts:null,needCont:false,prev:{lv,miss:it.miss||0}};
+ const R=L.round,shown=dir==='def'?['Conceito',it.concept]:['Definição',it.def];
+ let h=lqHead('Rodada '+L.roundNo+' • '+Math.min(R.done+1,R.total)+'/'+R.total)+lqBar()+`<div class="metric" style="margin:12px 0"><span class="muted">${shown[0]}</span><strong style="font-size:${dir==='def'?20:16}px;font-weight:600">${esc(shown[1])}</strong></div><p class="muted" style="margin:0 0 8px">${type==='mc'?'Escolha a '+(dir==='def'?'definição':'conceito')+' certa':'Escreva '+(dir==='def'?'a definição (as palavras-chave bastam)':'o conceito')}</p>`;
+ if(type==='mc')h+=L.cur.opts.map((o,i)=>`<button type="button" class="btn light lrn-opt" onclick="lqPick(${i})">${'ABCD'[i]}) ${esc(o)}</button>`).join('')+'<button type="button" class="btn light" style="margin-top:4px" onclick="lqDontKnow()">Não sei</button>';
+ else h+=(dir==='def'?`<textarea id="lqAns" class="lq-ans" style="min-height:110px" placeholder="Escreva a definição..." onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();lqCheck()}"></textarea>`:`<input id="lqAns" class="lq-ans" autocomplete="off" placeholder="Escreva o conceito..." onkeydown="if(event.key==='Enter'){event.preventDefault();lqCheck()}">`)+'<div class="actions" style="margin-top:8px"><button class="btn" onclick="lqCheck()">Responder</button><button class="btn light" onclick="lqDontKnow()">Não sei</button></div>';
+ lqShow(h+'<div id="lqFb" style="margin-top:12px"></div>');
+ const a=document.getElementById('lqAns');if(a)a.focus();
+}
+function lqApply(ok){
+ const L=learnState,it=lqItem(L.cur.id),R=L.round;
+ if(ok){it.lv=Math.min(2,lqLv(it)+1);R.queue.shift();R.done++}
+ else{it.miss=(it.miss||0)+1;it.lv=Math.max(0,lqLv(it)-1);R.errs++;L.errors++;L.missed.add(it.id);R.queue.push(R.queue.shift())}
+ persist();
+}
+function lqFeedback(ok,html,extra){
+ const L=learnState;L.cur.needCont=true;clearTimeout(lqTimer);
+ document.getElementById('lqFb').innerHTML=`<div class="metric"><b>${ok?'✅ Correto!':'❌ Não foi dessa vez.'}</b>${html||''}<div class="actions" style="margin-top:10px"><button class="btn" onclick="lqContinue()">Continuar</button>${extra||''}</div></div>`;
+ if(ok)lqTimer=setTimeout(lqContinue,1100);
+}
+function lqContinue(){clearTimeout(lqTimer);const L=learnState;if(!L||!L.cur)return;L.cur=null;lqAsk()}
+function lqPick(i){
+ const L=learnState,C=L.cur;if(!C||C.answered)return;C.answered=true;const it=lqItem(C.id),ok=C.opts[i]===it[C.f];
+ document.querySelectorAll('.lrn-opt').forEach((b,k)=>{b.disabled=true;if(C.opts[k]===it[C.f])b.classList.add('ok');else if(k===i)b.classList.add('bad')});
+ lqApply(ok);lqFeedback(ok,ok?'':`<p><b>Certo:</b> ${esc(it[C.f])}</p>`);
+}
+function lqCheck(){
+ const L=learnState,C=L.cur;if(!C||C.answered)return;const a=document.getElementById('lqAns'),v=a.value;if(!v.trim()){toast('Escreva uma resposta ou toque em "Não sei".',true);return}
+ C.answered=true;a.readOnly=true;const it=lqItem(C.id);let ok,note='';
+ if(C.dir==='term'){const r=lqTermOk(v,it.concept);ok=r.ok;if(r.close)note='<p class="muted">Quase! Pequeno erro de digitação: a resposta é <b>'+esc(it.concept)+'</b>.</p>'}
+ else{const g=dcGrade(v,it.def);ok=g.ok;note=g.keys.length?`<p><b>Palavras-chave:</b> ${g.keys.map((k,i)=>(g.hit[i]?'✅ ':'❌ ')+esc(k.o)).join(' &nbsp; ')}</p>`:''}
+ lqApply(ok);
+ lqFeedback(ok,ok?note+`<p><b>Resposta:</b> ${esc(it[C.f])}</p>`:`<p><b>Sua resposta:</b> ${esc(v)}</p><p><b>Resposta certa:</b> ${esc(it[C.f])}</p>${note}`,ok?'':'<button class="btn light" onclick="lqOverride()">Eu estava certo</button>');
+}
+function lqDontKnow(){
+ const L=learnState,C=L.cur;if(!C||C.answered)return;C.answered=true;const it=lqItem(C.id);
+ document.querySelectorAll('.lrn-opt').forEach((b,k)=>{b.disabled=true;if(C.opts&&C.opts[k]===it[C.f])b.classList.add('ok')});
+ const a=document.getElementById('lqAns');if(a)a.readOnly=true;
+ lqApply(false);lqFeedback(false,`<p><b>Resposta certa:</b> ${esc(it[C.f])}</p>`);
+}
+function lqOverride(){
+ const L=learnState,C=L.cur;if(!C)return;const it=lqItem(C.id),R=L.round;
+ it.miss=Math.max(0,C.prev.miss);it.lv=Math.min(2,C.prev.lv+1);R.queue=R.queue.filter(x=>x!==C.id);R.done++;R.errs=Math.max(0,R.errs-1);L.errors=Math.max(0,L.errors-1);L.missed.delete(C.id);
+ persist();lqContinue();
+}
+function lqRoundEnd(){
+ const L=learnState,R=L.round,s=lqStats(),miss=R.ids.map(lqItem).filter(x=>x&&L.missed.has(x.id));
+ lqShow(lqHead('')+`<h3 style="margin:10px 0 2px">🎉 Rodada ${L.roundNo} concluída!</h3><p class="muted" style="margin:0">${R.errs?R.errs+' erro(s) nesta rodada.':'Nenhum erro nesta rodada!'}</p>`+lqBar()+(miss.length?`<p><b>Para rever:</b> ${miss.map(x=>esc(x.concept)).join(', ')}</p>`:'')+`<div class="actions"><button class="btn" onclick="lqNextRound()">${s.m===s.t?'Ver resultado':'Continuar'}</button><button class="btn light" onclick="lqOptsShow()">Opções</button></div>`);
+}
+function lqFinish(){
+ const L=learnState,s=lqStats();
+ lqShow(lqHead('')+`<h3 style="margin:10px 0 4px">🎓 Você dominou todos os ${s.t} conceitos!</h3><p class="muted">${L.roundNo} rodada(s) nesta sessão • ${L.errors} erro(s) nesta sessão.</p>`+lqBar()+`<p class="muted">Os jogos são treino: a contagem oficial continua nos post-its (✍️ Testar).</p><div class="actions"><button class="btn" onclick="lqReset();lqBegin()">Refazer do zero</button><button class="btn light" onclick="lrnExit()">Voltar</button></div>`);
+}
+document.addEventListener('keydown',e=>{const L=learnState;if(L&&L.mode==='learn'&&L.cur&&L.cur.needCont&&e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();lqContinue()}});
 function lrnExit(){learnState=null;render()}
 ['appVersion','appVersionLogin'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='Versão do sistema: '+APP_VERSION});
 render();
