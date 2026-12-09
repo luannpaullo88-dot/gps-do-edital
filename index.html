@@ -374,6 +374,21 @@ th{font-weight:600;letter-spacing:.04em}
 #summariesView details.sum-disc[open]>summary{margin-bottom:4px;border-bottom:1px solid var(--line)}
 #summariesView .sum-item{border-radius:12px;margin:10px 0}
 @media(max-width:700px){#gps-tab-edital .pcard.tw{background:transparent;border:0;box-shadow:none;overflow:visible}}
+
+/* ===== TELAS MENORES no estilo do modelo A ===== */
+#gps-tab-resumo,#gps-tab-quest,#gps-tab-crit,#gps-tab-config,#gps-tab-dados{background:transparent;border:0;box-shadow:none;padding:0}
+#gps-tab-resumo>h2,#gps-tab-quest>h2,#gps-tab-crit>h2,#gps-tab-config>h2,#gps-tab-dados>h2{font-size:26px;letter-spacing:-.4px;margin:2px 0 4px}
+#gps-tab-quest>.muted,#gps-tab-crit>.muted{margin:0 0 16px}
+#gps-tab-resumo>.metric-grid{margin:12px 0 16px;gap:16px}
+#gps-tab-resumo .metric{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:16px;padding:18px}
+#gps-tab-resumo .metric .muted{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#gps-tab-resumo .metric strong{font-size:30px;letter-spacing:-.5px;margin-top:6px}
+#gps-tab-resumo table,#gps-tab-quest table{border-collapse:separate;border-spacing:0;width:100%}
+#gps-tab-resumo th,#gps-tab-quest th{background:var(--soft);font-size:11px;color:var(--muted);letter-spacing:.05em;padding:12px 10px}
+#gps-tab-resumo td,#gps-tab-quest td{padding:12px 10px;border-bottom:1px solid var(--line)}
+#gps-tab-resumo tbody tr:last-child td,#gps-tab-quest tbody tr:last-child td{border-bottom:0}
+#gps-tab-config .edital-bar{margin-bottom:0}
+.pcard.danger{border-color:#f1c8c8}:root[data-theme=dark] .pcard.danger{border-color:#6b2a33}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -608,31 +623,35 @@ document.addEventListener('DOMContentLoaded',updateAuthUI);
 </div>
 
 <div class="section card" data-tab="config">
-<h2>⚙️ Configuração da prova</h2>
-<h3 class="today-title">📚 Meus editais</h3>
-<p class="muted" style="margin-top:0">Cada edital tem seus próprios assuntos, questões, resumos e data da prova. Escolha qual está ativo ou crie um novo.</p>
+<h2>Configuração da prova</h2>
+<div class="pcard">
+<div class="pc-h"><b>Meus editais</b></div>
+<p class="muted" style="margin:2px 0 12px">Cada edital tem seus próprios assuntos, questões, resumos e data da prova. Escolha qual está ativo ou crie um novo.</p>
 <div class="edital-bar">
 <select id="editalSelect" onchange="switchEdital(this.value)" aria-label="Edital ativo"></select>
 <button type="button" class="btn light" onclick="newEdital()">➕ Novo edital</button>
 <button type="button" class="btn light" onclick="renameEdital()">✏️ Renomear</button>
 <button type="button" class="btn danger" onclick="deleteEdital()">🗑️ Excluir</button>
 </div>
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-<h3 class="today-title">🗓️ Dados da prova</h3>
+</div>
+<div class="pcard">
+<div class="pc-h" style="margin-bottom:8px"><b>Dados da prova</b></div>
 <div class="row">
 <div class="field"><label class="small">Nome do concurso</label><input id="examName" placeholder="Ex.: PMSE CFP 2026"></div>
 <div class="field"><label class="small">Data da prova</label><input id="examDate" type="date"></div>
 <button class="btn" onclick="saveSettings()">Salvar</button>
 </div>
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-<h3 class="today-title">📥 Cadastrar edital</h3>
-<p class="muted">Cole os assuntos do edital, um por linha. Use <b>Disciplina — Assunto</b> para separar automaticamente.</p>
+</div>
+<div class="pcard">
+<div class="pc-h"><b>Cadastrar edital</b></div>
+<p class="muted" style="margin:2px 0 10px">Cole os assuntos do edital, um por linha. Use <b>Disciplina — Assunto</b> para separar automaticamente.</p>
 <textarea id="bulkInput" placeholder="Língua Portuguesa — Interpretação de textos
 Língua Portuguesa — Classes de palavras
 Direito Penal — Peculato
 Direito Constitucional — Direitos fundamentais
 Raciocínio Lógico — Proposições"></textarea>
 <div class="actions" style="margin-top:10px"><button class="btn green" onclick="addBulk()">➕ Adicionar todos os assuntos</button><button class="btn light" onclick="document.getElementById('bulkInput').value=''">Limpar campo</button></div>
+</div>
 </div>
 
 <div class="section card" data-tab="agora">
@@ -700,33 +719,36 @@ Raciocínio Lógico — Proposições"></textarea>
 
 
 <div class="section card" data-tab="resumo">
-<h2>📊 Resumo do seu desempenho</h2>
+<h2>Resumo do desempenho</h2>
 <div class="metric-grid">
 <div class="metric"><span class="muted">Assuntos estudados</span><strong id="mStudied">0</strong></div>
 <div class="metric"><span class="muted">Assuntos fracos</span><strong id="mWeak">0</strong></div>
 <div class="metric"><span class="muted">Revisões pendentes</span><strong id="mReviews">0</strong></div>
 <div class="metric"><span class="muted">Questões feitas</span><strong id="mQuestions">0</strong></div>
 </div>
-<div style="margin-top:24px"><h3 class="today-title">📈 Evolução dos últimos 7 dias</h3><div id="weekly"></div></div>
-<div style="margin-top:24px"><h3 class="today-title">📚 Resumo por disciplina</h3><div id="disciplineSummary"></div></div>
+<div class="pcard"><div class="pc-h"><b>Evolução dos últimos 7 dias</b></div><div id="weekly"></div></div>
+<div class="pcard"><div class="pc-h" style="margin-bottom:8px"><b>Resumo por disciplina</b></div><div id="disciplineSummary" style="overflow-x:auto"></div></div>
 </div>
 
 <div class="section card" data-tab="quest">
-<h2>📝 Controle de questões</h2>
+<h2>Controle de questões</h2>
 <p class="muted">Registre suas questões por assunto. O percentual ajuda a identificar automaticamente onde você precisa melhorar.</p>
+<div class="pcard">
+<div class="pc-h" style="margin-bottom:8px"><b>Registrar questões</b></div>
 <div class="row">
 <div class="field"><label class="small">Assunto</label><select id="qSubject"></select></div>
 <div class="field"><label class="small">Questões feitas</label><input id="qTotal" type="number" min="1" placeholder="Ex.: 20"></div>
 <div class="field"><label class="small">Acertos</label><input id="qCorrect" type="number" min="0" placeholder="Ex.: 16"></div>
 <button class="btn" onclick="addQuestions()">Registrar</button>
 </div>
-<div id="questionSummary" style="margin-top:14px"></div>
+</div>
+<div class="pcard"><div id="questionSummary" style="overflow-x:auto"></div></div>
 </div>
 
 <div class="section card" data-tab="crit">
-<h2>⚠️ Assuntos críticos</h2>
+<h2>Assuntos críticos</h2>
 <p class="muted">Aqui aparecem automaticamente assuntos fracos, com baixo desempenho em questões ou com revisões atrasadas.</p>
-<div id="criticalList"></div>
+<div class="pcard"><div id="criticalList"></div></div>
 </div>
 
 <div class="section card" data-tab="edital">
@@ -749,18 +771,23 @@ Raciocínio Lógico — Proposições"></textarea>
 
 
 <div class="section card" data-tab="dados">
-<h2>🗑️ Gerenciar dados</h2>
-<h3 class="today-title">💾 Backup</h3>
-<p class="muted" style="margin-top:0">Baixe uma cópia de <b>todos os seus editais</b> (assuntos, questões, resumos, conceitos e histórico) em um arquivo. Para restaurar, importe o arquivo: os editais dele são <b>adicionados</b> aos que você já tem, sem apagar nada. As imagens dos resumos ficam guardadas no Storage da sua conta e não vão dentro do arquivo.</p>
+<h2>Gerenciar dados</h2>
+<div class="pcard">
+<div class="pc-h"><b>Backup</b></div>
+<p class="muted" style="margin:2px 0 12px">Baixe uma cópia de <b>todos os seus editais</b> (assuntos, questões, resumos, post-its e histórico) em um arquivo. Para restaurar, importe o arquivo: os editais dele são <b>adicionados</b> aos que você já tem, sem apagar nada. As imagens dos resumos ficam guardadas no Storage da sua conta e não vão dentro do arquivo.</p>
 <div class="actions"><button type="button" class="btn green" onclick="exportData()">💾 Baixar backup</button><label class="btn light" style="display:inline-block">📂 Importar backup<input type="file" id="importFile" accept=".json,application/json" onchange="importData(event)" style="display:none"></label></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-<h3 class="today-title">☁️ Armazenamento</h3>
-<p class="muted" id="storageInfo"></p>
+</div>
+<div class="pcard">
+<div class="pc-h"><b>Armazenamento</b></div>
+<p class="muted" id="storageInfo" style="margin:2px 0 12px"></p>
 <button type="button" class="btn light" onclick="migrateImages()">☁️ Mover imagens dos resumos para o Storage</button>
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-<p class="muted">Apaga assuntos, questões e resumos <b>somente do edital atual</b> (no perfil mestre, do perfil marcado no seletor do topo). Outros editais e perfis não são afetados. Para remover o edital inteiro, use o botão 🗑️ Excluir no topo da página.</p>
+</div>
+<div class="pcard danger">
+<div class="pc-h"><b>Apagar dados</b></div>
+<p class="muted" style="margin:2px 0 12px">Apaga assuntos, questões e resumos <b>somente do edital atual</b> (no perfil mestre, do perfil marcado no seletor do topo). Outros editais e perfis não são afetados. Para remover o edital inteiro, use o botão 🗑️ Excluir em Configuração da prova.</p>
 <button class="btn danger" onclick="clearAll()">Apagar os dados do edital atual</button>
-<p class="muted small" id="appVersion" style="margin-top:16px"></p>
+</div>
+<p class="muted small" id="appVersion" style="margin:4px 4px 0"></p>
 </div>
 
 
@@ -828,7 +855,7 @@ Raciocínio Lógico — Proposições"></textarea>
 </script>
 <script>
 const KEY=LS_KEY;
-const APP_VERSION='2026.11.11-a'; // troque a cada entrega para conferir se o site atualizou
+const APP_VERSION='2026.11.11-b'; // troque a cada entrega para conferir se o site atualizou
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 const STATUSES=['pendente','estudando','estudado'],CLASSES=['','dominio','revisar','fraco'];
 const vd=v=>(typeof v==='string'&&DRE.test(v))?v:'';
@@ -1249,7 +1276,7 @@ function renderQuestions(){
  const sel=document.getElementById('qSubject'),current=sel.value;
  sel.innerHTML=data.subjects.map(s=>`<option value="${esc(s.id)}">${esc(s.discipline)} — ${esc(s.topic)}</option>`).join('');
  if(current&&byId(current))sel.value=current;
- const rows=data.questionLogs.slice(-15).reverse();let h='<h3 style="margin:0 0 8px">Últimos registros</h3>';
+ const rows=data.questionLogs.slice(-15).reverse();let h='<div class="pc-h" style="margin-bottom:8px"><b>Últimos registros</b></div>';
  if(!rows.length)h+='<div class="empty">Nenhum registro de questões ainda.</div>';
  else{h+='<table><thead><tr><th>Data</th><th>Assunto</th><th>Questões</th><th>Acertos</th><th>%</th><th></th></tr></thead><tbody>';
   rows.forEach(r=>{const s=byId(r.subject),p=Math.round(r.correct/r.total*100);h+=`<tr><td>${formatDate(r.date)}</td><td>${s?esc(s.topic):'Assunto removido'}</td><td>${r.total}</td><td>${r.correct}</td><td>${p}%</td><td><button class="btn danger" onclick="removeQuestion(${data.questionLogs.indexOf(r)})">Excluir</button></td></tr>`});
@@ -1258,10 +1285,15 @@ function renderQuestions(){
 }
 function renderCritical(){
  const list=data.subjects.filter(s=>s.classification==='fraco'||(questionPct(s)!==null&&questionPct(s)<60)||isDue(s));
- if(!list.length){document.getElementById('criticalList').innerHTML='<div class="empty">Nenhum assunto crítico.</div>';return}
- let h='<table><thead><tr><th>Assunto</th><th>Motivo</th><th>Desempenho</th><th></th></tr></thead><tbody>';
- list.slice(0,50).forEach(s=>{const i=data.subjects.indexOf(s),mot=[];if(s.classification==='fraco')mot.push('🔴 Fraco');if(questionPct(s)!==null&&questionPct(s)<60)mot.push('📝 Questões abaixo de 60%');if(isDue(s))mot.push('🔄 Revisão vencida/hoje');h+=`<tr><td><b>${esc(s.discipline)}</b><br>${esc(s.topic)}</td><td>${mot.join('<br>')}</td><td>${questionPct(s)===null?'—':questionPct(s)+'%'}</td><td><button class="btn light" onclick="focusRow(${i})">Ver</button></td></tr>`});
- document.getElementById('criticalList').innerHTML=h+'</tbody></table>';
+ const box=document.getElementById('criticalList');
+ if(!list.length){box.innerHTML='<div class="empty">Nenhum assunto crítico. 🎉</div>';return}
+ box.innerHTML=`<div class="pc-h"><b>${list.length} assunto(s)</b><span class="tag">${list.length}</span></div>`+list.slice(0,50).map(s=>{
+  const i=data.subjects.indexOf(s),mot=[];
+  if(s.classification==='fraco')mot.push('Assunto fraco');
+  if(questionPct(s)!==null&&questionPct(s)<60)mot.push('Questões abaixo de 60%');
+  if(isDue(s))mot.push('Revisão vencida ou de hoje');
+  return `<div class="li"><span><b>${esc(s.topic)}</b>${decBadge(s.id,false)}<small>${esc(s.discipline)} • ${mot.join(' • ')}</small></span><span class="actions">${questionPct(s)===null?'':'<b>'+questionPct(s)+'%</b>'}<button class="btn light" onclick="focusRow(${i})">Ver assunto</button></span></div>`;
+ }).join('');
 }
 function renderWeekly(){
  const days=[];for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);days.push(localISO(d))}
